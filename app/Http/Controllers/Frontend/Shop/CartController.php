@@ -14,9 +14,11 @@ class CartController extends Controller
 
     public function index(): View
     {
+        $items = $this->cart->items();
+
         return view('frontend.shop.cart', [
-            'items' => $this->cart->items(),
-            'total' => $this->cart->total(),
+            'items' => $items,
+            'total' => $this->cart->total($items),
         ]);
     }
 

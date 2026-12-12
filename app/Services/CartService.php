@@ -75,10 +75,12 @@ class CartService
 
     /**
      * Cart total: Σ cost × qty × rate.
+     *
+     * @param  Collection<int, array{product: Product, qty: int, sum: float}>|null  $items
      */
-    public function total(): float
+    public function total(?Collection $items = null): float
     {
-        return round($this->items()->sum('sum'), 2);
+        return round(($items ?? $this->items())->sum('sum'), 2);
     }
 
     /**
