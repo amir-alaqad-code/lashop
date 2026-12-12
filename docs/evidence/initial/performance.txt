@@ -1,0 +1,101 @@
+collector=1.0.0 mode=performance UTC=2026-12-12T08:55:36+00:00 PHP=8.4.0
+$ ["rg","--version"]
+ripgrep 15.2.0
+
+features:+pcre2
+simd(compile):+SSE2,-SSSE3,-AVX2
+simd(runtime):+SSE2,+SSSE3,+AVX2
+
+PCRE2 10.48 is available (JIT is available)
+[exit=0]
+
+$ ["git","rev-parse","HEAD"]
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464
+[exit=0]
+
+$ ["git","status","--porcelain","--","app","routes","resources","database","tests"]
+[exit=0]
+
+[P01] Cache paths and invalidation (triage signal)
+$ ["rg","--no-config","--color","never","--sort","path","--path-separator","/","--line-number","--with-filename","--glob","*.php","--glob","*.xml","--","(Cache|Setting)::|cache\\(|->remember\\(","app","resources/views"]
+app/Http/Controllers/Admin/SettingController.php:82:        $all = Setting::query()->pluck('value', 'slug')->toArray();
+app/Http/Controllers/Admin/SettingController.php:112:            Setting::updateOrCreate(
+app/Http/Controllers/Frontend/SitemapController.php:16:        $xml = Cache::remember('sitemap.xml', now()->addHour(), function () {
+app/Models/News.php:35:            Cache::forget(self::CACHE_KEY);
+app/Models/News.php:36:            Cache::forget('sitemap.xml');
+app/Models/News.php:50:        return Cache::remember(self::CACHE_KEY, now()->addDay(),
+app/Models/Page.php:36:            Cache::forget(self::CACHE_KEY);
+app/Models/Page.php:37:            Cache::forget('sitemap.xml');
+app/Models/Page.php:51:        return Cache::remember(self::CACHE_KEY, now()->addDay(),
+app/Models/Setting.php:21:        $flush = fn () => Cache::forget(self::CACHE_KEY);
+app/Models/Setting.php:32:        $all = Cache::remember(self::CACHE_KEY, now()->addDay(),
+app/Models/Shop/Category.php:30:            Cache::forget(self::CACHE_KEY);
+app/Models/Shop/Category.php:31:            Cache::forget('sitemap.xml');
+app/Models/Shop/Category.php:60:        return Cache::remember(self::CACHE_KEY, now()->addDay(),
+app/Models/Shop/Product.php:38:        $flush = fn () => Cache::forget('sitemap.xml');
+app/helpers.php:11:        return Setting::findBySlug($slug, $default);
+[exit=0]
+
+[P02] Materialization, streaming and pagination (triage signal)
+$ ["rg","--no-config","--color","never","--sort","path","--path-separator","/","--line-number","--with-filename","--glob","*.php","--glob","*.xml","--","::all\\(|->(get|paginate|simplePaginate|cursor|lazy|chunk|chunkById|limit|take)\\(","app","resources/views"]
+app/Console/Commands/GenerateProductImages.php:28:        $brands = Brand::whereNull('logo')->get();
+app/Console/Commands/GenerateProductImages.php:49:        $categories = Category::whereNull('logo')->get();
+app/Console/Commands/GenerateProductImages.php:70:        $products = Product::whereNull('photo')->get();
+app/Http/Controllers/Admin/BrandController.php:24:        $brands = $query->get();
+app/Http/Controllers/Admin/CategoryController.php:106:            foreach ($byParent->get($parentId, collect()) as $category) {
+app/Http/Controllers/Admin/NewsController.php:18:        $news = $query->get();
+app/Http/Controllers/Admin/OrderController.php:31:        $orders = $query->paginate(20)->appends(request()->only('search', 'status'));
+app/Http/Controllers/Admin/OrderController.php:45:        $products = Product::query()->active()->orderBy('title')->get();
+app/Http/Controllers/Admin/OrderController.php:114:        $products = Product::query()->active()->orderBy('title')->get();
+app/Http/Controllers/Admin/PageController.php:18:        $pages = $query->get();
+app/Http/Controllers/Admin/ProductController.php:32:        $products = $query->paginate(20)->appends(request()->only('search', 'brand_id', 'category_id'));
+app/Http/Controllers/Admin/UserController.php:22:        $users = $query->paginate(20)->appends(request()->only('search'));
+app/Http/Controllers/Frontend/BrandController.php:14:        $brands = Brand::orderBy('title')->withCount('products')->get();
+app/Http/Controllers/Frontend/BrandController.php:30:            ->get()
+app/Http/Controllers/Frontend/HomeController.php:15:            'products' => Product::query()->active()->latest('id')->limit(3)->get(),
+app/Http/Controllers/Frontend/HomeController.php:16:            'recentNews' => News::query()->where('status', 1)->latest('created_at')->limit(3)->get(),
+app/Http/Controllers/Frontend/NewsController.php:13:        $news = News::query()->where('status', 1)->orderByDesc('created_at')->paginate(12);
+app/Http/Controllers/Frontend/SearchController.php:46:            ->paginate((int) setting('search_count', 6))
+app/Http/Controllers/Frontend/Shop/CategoryController.php:67:            ->get()
+app/Http/Controllers/Frontend/Shop/CategoryController.php:85:                ->paginate((int) setting('products_count', 6))
+app/Http/Controllers/Frontend/SitemapController.php:22:                ->concat(Product::query()->active()->get()->map(fn (Product $product) => [
+app/Models/News.php:51:            fn () => static::query()->where('status', 1)->orderByDesc('created_at')->get());
+app/Models/Page.php:52:            fn () => static::query()->orderBy('title')->get());
+app/Models/Shop/Category.php:61:            fn () => static::query()->orderBy('title')->get());
+app/Models/Shop/Category.php:78:                $byParent->get($category->id, new Collection)
+app/Models/Shop/Category.php:82:        return $byParent->get('', new Collection)->values();
+app/Models/Shop/Category.php:96:            $current = $byKey->get($key);
+app/Models/Shop/Category.php:122:            foreach ($byParent->get($id, collect()) as $child) {
+app/Models/Shop/Category.php:140:        $current = $all->get($this->id);
+app/Models/Shop/Category.php:144:            $current = $current->parent_id ? $all->get($current->parent_id) : null;
+app/Services/CartService.php:67:            ->get()
+[exit=0]
+
+[P03] Rendering and assets (triage signal)
+$ ["rg","--no-config","--color","never","--sort","path","--path-separator","/","--line-number","--with-filename","--glob","*.php","--glob","*.xml","--","@vite|<img|loading=\"lazy\"|<script","resources/views"]
+resources/views/admin/brands/edit.blade.php:36:                        <img src="{{ asset('uploads/brands/' . $brand->logo) }}" alt="{{ $brand->title }}"
+resources/views/admin/brands/index.blade.php:54:                                <img src="{{ asset('uploads/brands/' . $brand->logo) }}" alt="{{ $brand->title }}"
+resources/views/admin/categories/_tree-row.blade.php:4:            <img src="{{ asset('uploads/categories/' . $category->logo) }}" alt="{{ $category->title }}"
+resources/views/admin/categories/edit.blade.php:50:                        <img src="{{ asset('uploads/categories/' . $category->logo) }}" alt="{{ $category->title }}"
+resources/views/admin/dashboard.blade.php:104:    <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+resources/views/admin/dashboard.blade.php:105:    <script>
+resources/views/admin/layouts/app.blade.php:8:    @vite(['resources/css/app.css', 'resources/js/app.js'])
+resources/views/admin/orders/create.blade.php:104:<script>
+resources/views/admin/orders/edit.blade.php:172:<script>
+resources/views/admin/products/edit.blade.php:94:                        <img src="{{ asset('uploads/products/small/' . $product->photo) }}"
+resources/views/admin/products/index.blade.php:70:                                <img src="{{ asset('uploads/products/small/' . $product->photo) }}"
+resources/views/auth/login.blade.php:7:    @vite(['resources/css/app.css', 'resources/js/app.js'])
+resources/views/auth/password.blade.php:7:    @vite(['resources/css/app.css', 'resources/js/app.js'])
+resources/views/auth/register.blade.php:7:    @vite(['resources/css/app.css', 'resources/js/app.js'])
+resources/views/auth/reset.blade.php:7:    @vite(['resources/css/app.css', 'resources/js/app.js'])
+resources/views/frontend/brands/index.blade.php:13:                    <img src="{{ asset('uploads/brands/' . $brand->logo) }}" alt="{{ $brand->title }}"
+resources/views/frontend/brands/show.blade.php:31:                    <img src="{{ asset('uploads/categories/' . $category->logo) }}" alt="{{ $category->title }}"
+resources/views/frontend/layouts/app.blade.php:24:    @vite(['resources/css/app.css', 'resources/js/app.js'])
+resources/views/frontend/partials/product-card.blade.php:4:            <img src="{{ asset('uploads/products/medium/'.$product->photo) }}"
+resources/views/frontend/partials/product-card.blade.php:5:                 alt="{{ $product->title }}" loading="lazy"
+resources/views/frontend/shop/cart.blade.php:103:                                    <img src="{{ asset(config('shop.image_path').'/small/'.$item['product']->photo) }}"
+resources/views/frontend/shop/product.blade.php:21:                <img src="{{ asset(config('shop.image_path').'/big/'.$product->photo) }}"
+resources/views/welcome.blade.php:13:            @vite(['resources/css/app.css', 'resources/js/app.js'])
+[exit=0]
+
+[collector exit=0]

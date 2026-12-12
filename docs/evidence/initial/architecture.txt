@@ -1,0 +1,177 @@
+collector=1.0.0 mode=architecture UTC=2026-12-12T08:55:36+00:00 PHP=8.4.0
+$ ["rg","--version"]
+ripgrep 15.2.0
+
+features:+pcre2
+simd(compile):+SSE2,-SSSE3,-AVX2
+simd(runtime):+SSE2,+SSSE3,+AVX2
+
+PCRE2 10.48 is available (JIT is available)
+[exit=0]
+
+$ ["git","rev-parse","HEAD"]
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464
+[exit=0]
+
+$ ["git","status","--porcelain","--","app","routes","resources","database","tests"]
+[exit=0]
+
+[A01] State changes and transaction boundaries (triage signal)
+$ ["rg","--no-config","--color","never","--sort","path","--path-separator","/","--line-number","--with-filename","--glob","*.php","--glob","*.xml","--","transaction\\(|beginTransaction|rollBack|lockForUpdate|->(save|delete|update|increment|decrement|sync|updateOrCreate)\\(","app/Http","app/Services","app/Models"]
+app/Http/Controllers/Admin/BrandController.php:61:                $this->imageService->delete($brand->logo, 'brands');
+app/Http/Controllers/Admin/BrandController.php:68:        $brand->update($data);
+app/Http/Controllers/Admin/BrandController.php:81:            $this->imageService->delete($brand->logo, 'brands');
+app/Http/Controllers/Admin/BrandController.php:84:        $brand->delete();
+app/Http/Controllers/Admin/CategoryController.php:67:                $this->imageService->delete($category->logo, 'categories');
+app/Http/Controllers/Admin/CategoryController.php:74:        $category->update($data);
+app/Http/Controllers/Admin/CategoryController.php:91:            $this->imageService->delete($category->logo, 'categories');
+app/Http/Controllers/Admin/CategoryController.php:94:        $category->delete();
+app/Http/Controllers/Admin/DashboardController.php:50:        $user->save();
+app/Http/Controllers/Admin/NewsController.php:43:        $news->update($request->validated());
+app/Http/Controllers/Admin/NewsController.php:51:        $news->delete();
+app/Http/Controllers/Admin/OrderController.php:67:        $order = DB::transaction(function () use ($validated, $rate) {
+app/Http/Controllers/Admin/OrderController.php:94:            $order->update(['total' => $total]);
+app/Http/Controllers/Admin/OrderController.php:105:        $order->delete();
+app/Http/Controllers/Admin/OrderController.php:136:        DB::transaction(function () use ($validated, $order, $rate) {
+app/Http/Controllers/Admin/OrderController.php:137:            $order->update([
+app/Http/Controllers/Admin/OrderController.php:147:            $order->items()->delete();
+app/Http/Controllers/Admin/OrderController.php:164:            $order->update(['total' => $total]);
+app/Http/Controllers/Admin/OrderController.php:177:        $order->update(['status' => $validated['status']]);
+app/Http/Controllers/Admin/PageController.php:58:        $page->update([
+app/Http/Controllers/Admin/PageController.php:75:        $page->delete();
+app/Http/Controllers/Admin/ProductController.php:76:                $this->imageService->delete($product->photo);
+app/Http/Controllers/Admin/ProductController.php:83:        $product->update($data);
+app/Http/Controllers/Admin/ProductController.php:92:            $this->imageService->delete($product->photo);
+app/Http/Controllers/Admin/ProductController.php:95:        $product->delete();
+app/Http/Controllers/Admin/SettingController.php:136:        $setting->update(['value' => $validated['value'] ?? null]);
+app/Http/Controllers/Admin/SettingController.php:158:        $user->save();
+app/Http/Controllers/Admin/SettingController.php:161:            $user->forceFill(['password' => $request->input('password')])->save();
+app/Http/Controllers/Auth/ResetPasswordController.php:38:                ])->save();
+app/Http/Controllers/Frontend/Shop/OrderController.php:35:        $order = DB::transaction(function () use ($request, $items, $rate) {
+app/Services/ImageService.php:26:            ->save("{$dir}/{$filename}");
+app/Services/ProductImageService.php:35:                ->save("{$dir}/{$filename}");
+[exit=0]
+
+[A02] Fallbacks, casts, validation and error handling (triage signal)
+$ ["rg","--no-config","--color","never","--sort","path","--path-separator","/","--line-number","--with-filename","--glob","*.php","--glob","*.xml","--","catch\\s*\\(|abort(_if|_unless)?\\(|Str::slug|->validate\\(|nullable|integer|empty\\(|json_decode|in_array\\(","app"]
+app/Console/Commands/MigrateLegacyData.php:93:                $slug = Str::slug((string) $row['title']) ?: 'product-'.$row['id'];
+app/Http/Controllers/Admin/CategoryController.php:55:        $allCategories = Category::all_cached()->filter(fn ($c) => ! in_array($c->id, $excluded, true));
+app/Http/Controllers/Admin/OrderController.php:52:        $validated = $request->validate([
+app/Http/Controllers/Admin/OrderController.php:54:            'email' => ['nullable', 'email', 'max:255'],
+app/Http/Controllers/Admin/OrderController.php:56:            'comment' => ['nullable', 'string', 'max:5000'],
+app/Http/Controllers/Admin/OrderController.php:57:            'delivery_method' => ['nullable', 'string', 'max:255'],
+app/Http/Controllers/Admin/OrderController.php:58:            'payment_method' => ['nullable', 'string', 'max:255'],
+app/Http/Controllers/Admin/OrderController.php:61:            'lines.*.qty' => ['required', 'integer', 'min:1'],
+app/Http/Controllers/Admin/OrderController.php:121:        $validated = $request->validate([
+app/Http/Controllers/Admin/OrderController.php:123:            'email' => ['nullable', 'email', 'max:255'],
+app/Http/Controllers/Admin/OrderController.php:125:            'comment' => ['nullable', 'string', 'max:5000'],
+app/Http/Controllers/Admin/OrderController.php:127:            'delivery_method' => ['nullable', 'string', 'max:255'],
+app/Http/Controllers/Admin/OrderController.php:128:            'payment_method' => ['nullable', 'string', 'max:255'],
+app/Http/Controllers/Admin/OrderController.php:131:            'lines.*.qty' => ['required', 'integer', 'min:1'],
+app/Http/Controllers/Admin/OrderController.php:173:        $validated = $request->validate([
+app/Http/Controllers/Admin/PageController.php:36:            'show_in_menu' => in_array('menu', $positions),
+app/Http/Controllers/Admin/PageController.php:37:            'show_in_footer' => in_array('footer', $positions),
+app/Http/Controllers/Admin/PageController.php:61:            'show_in_menu' => in_array('menu', $positions),
+app/Http/Controllers/Admin/PageController.php:62:            'show_in_footer' => in_array('footer', $positions),
+app/Http/Controllers/Admin/SettingController.php:106:        $data = $request->validate([
+app/Http/Controllers/Admin/SettingController.php:108:            'settings.*' => ['nullable', 'string', 'max:10000'],
+app/Http/Controllers/Admin/SettingController.php:132:        $validated = $request->validate([
+app/Http/Controllers/Admin/SettingController.php:133:            'value' => ['nullable', 'string', 'max:10000'],
+app/Http/Controllers/Auth/ForgotPasswordController.php:20:        $request->validate([
+app/Http/Controllers/Auth/LoginController.php:20:        $credentials = $request->validate([
+app/Http/Controllers/Auth/RegisterController.php:22:        $validated = $request->validate([
+app/Http/Controllers/Auth/ResetPasswordController.php:26:        $request->validate([
+app/Http/Controllers/Frontend/Shop/CategoryController.php:20:        $category = Category::findByPath($path) ?? abort(404);
+app/Http/Controllers/Frontend/Shop/OrderController.php:40:            } elseif (! empty($validated['email'])) {
+app/Http/Middleware/IsAdmin.php:18:            abort(403);
+app/Http/Requests/AddToCartRequest.php:20:                'required', 'integer',
+app/Http/Requests/AddToCartRequest.php:24:            'qty' => ['nullable', 'integer', 'min:1', 'max:999'],
+app/Http/Requests/Admin/SaveBrandRequest.php:24:            'logo' => ['nullable', 'image', 'max:5120'],
+app/Http/Requests/Admin/SaveBrandRequest.php:25:            'fulldesc' => ['nullable', 'string'],
+app/Http/Requests/Admin/SaveBrandRequest.php:26:            'meta_title' => ['nullable', 'string', 'max:255'],
+app/Http/Requests/Admin/SaveBrandRequest.php:27:            'meta_description' => ['nullable', 'string', 'max:255'],
+app/Http/Requests/Admin/SaveBrandRequest.php:28:            'meta_keywords' => ['nullable', 'string', 'max:255'],
+app/Http/Requests/Admin/SaveCategoryRequest.php:22:            'parent_id' => ['nullable', 'integer', Rule::exists('shop_categories', 'id')],
+app/Http/Requests/Admin/SaveCategoryRequest.php:25:            'logo' => ['nullable', 'image', 'max:5120'],
+app/Http/Requests/Admin/SaveCategoryRequest.php:26:            'fulldesc' => ['nullable', 'string'],
+app/Http/Requests/Admin/SaveCategoryRequest.php:27:            'meta_title' => ['nullable', 'string', 'max:255'],
+app/Http/Requests/Admin/SaveCategoryRequest.php:28:            'meta_description' => ['nullable', 'string', 'max:255'],
+app/Http/Requests/Admin/SaveCategoryRequest.php:29:            'meta_keywords' => ['nullable', 'string', 'max:255'],
+app/Http/Requests/Admin/SaveCategoryRequest.php:40:                if (in_array($parentId, $category->descendantIds(), true)) {
+app/Http/Requests/Admin/SaveNewsRequest.php:24:            'fulldesc' => ['nullable', 'string'],
+app/Http/Requests/Admin/SaveNewsRequest.php:25:            'status' => ['required', 'integer', Rule::in([0, 1])],
+app/Http/Requests/Admin/SaveNewsRequest.php:26:            'meta_title' => ['nullable', 'string', 'max:255'],
+app/Http/Requests/Admin/SaveNewsRequest.php:27:            'meta_description' => ['nullable', 'string', 'max:255'],
+app/Http/Requests/Admin/SaveNewsRequest.php:28:            'meta_keywords' => ['nullable', 'string', 'max:255'],
+app/Http/Requests/Admin/SavePageRequest.php:23:            'show_in_menu' => ['nullable', 'array'],
+app/Http/Requests/Admin/SavePageRequest.php:25:            'fulldesc' => ['nullable', 'string'],
+app/Http/Requests/Admin/SavePageRequest.php:26:            'meta_title' => ['nullable', 'string', 'max:255'],
+app/Http/Requests/Admin/SavePageRequest.php:27:            'meta_description' => ['nullable', 'string', 'max:255'],
+app/Http/Requests/Admin/SavePageRequest.php:28:            'meta_keywords' => ['nullable', 'string', 'max:255'],
+app/Http/Requests/Admin/SaveProductRequest.php:21:            'cat_id' => ['required', 'integer', Rule::exists('shop_categories', 'id')],
+app/Http/Requests/Admin/SaveProductRequest.php:22:            'brand_id' => ['nullable', 'integer', Rule::exists('shop_brands', 'id')],
+app/Http/Requests/Admin/SaveProductRequest.php:25:            'fulldesc' => ['nullable', 'string'],
+app/Http/Requests/Admin/SaveProductRequest.php:27:            'status' => ['required', 'integer', Rule::in([0, 1])],
+app/Http/Requests/Admin/SaveProductRequest.php:28:            'photo' => ['nullable', 'file', 'image', 'mimes:jpeg,jpg,png,gif,webp', 'max:5120'],
+app/Http/Requests/Admin/SaveProductRequest.php:29:            'meta_title' => ['nullable', 'string', 'max:255'],
+app/Http/Requests/Admin/SaveProductRequest.php:30:            'meta_description' => ['nullable', 'string', 'max:255'],
+app/Http/Requests/Admin/SaveProductRequest.php:31:            'meta_keywords' => ['nullable', 'string', 'max:255'],
+app/Http/Requests/Admin/UpdateProfileRequest.php:19:            'password' => ['nullable', 'string', 'min:8', 'confirmed'],
+app/Http/Requests/Admin/UpdateSettingRequest.php:18:            'value' => ['nullable', 'string', 'max:1000'],
+app/Http/Requests/StoreOrderRequest.php:18:            'email' => ['nullable', 'email', 'max:255'],
+app/Http/Requests/StoreOrderRequest.php:20:            'comment' => ['nullable', 'string', 'max:5000'],
+app/Http/Requests/StoreOrderRequest.php:21:            'delivery_method' => ['nullable', 'string', 'max:255'],
+app/Http/Requests/StoreOrderRequest.php:22:            'payment_method' => ['nullable', 'string', 'max:255'],
+app/Models/News.php:28:            'status' => 'integer',
+app/Models/Shop/OrderItem.php:27:            'qty' => 'integer',
+app/Models/Shop/Product.php:32:            'status' => 'integer',
+[exit=0]
+
+[A03] Route patterns and binding (triage signal)
+$ ["rg","--no-config","--color","never","--sort","path","--path-separator","/","--line-number","--with-filename","--glob","*.php","--glob","*.xml","--","Route::|->where\\(|->scopeBindings\\(","routes","bootstrap"]
+routes/web.php:28:Route::get('/', [HomeController::class, 'index'])->name('home');
+routes/web.php:30:Route::get('sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
+routes/web.php:32:Route::get('cart', [CartController::class, 'index'])->name('cart.index');
+routes/web.php:33:Route::post('cart', [CartController::class, 'store'])->name('cart.store');
+routes/web.php:34:Route::delete('cart/{id}', [CartController::class, 'destroy'])
+routes/web.php:37:Route::post('search', [SearchController::class, 'store'])
+routes/web.php:39:Route::get('search/{story}', [SearchController::class, 'index'])->name('search.index');
+routes/web.php:41:Route::post('orders', [OrderController::class, 'store'])
+routes/web.php:43:Route::get('order/success', [OrderController::class, 'success'])->name('orders.success');
+routes/web.php:45:Route::get('brands', [FrontendBrandController::class, 'index'])->name('brands.index');
+routes/web.php:46:Route::get('brands/{slug}', [FrontendBrandController::class, 'show'])->name('brands.show');
+routes/web.php:49:Route::middleware('guest')->group(function () {
+routes/web.php:50:    Route::get('login', [LoginController::class, 'showLoginForm'])->name('login');
+routes/web.php:51:    Route::post('login', [LoginController::class, 'login'])
+routes/web.php:54:    Route::get('register', [RegisterController::class, 'showRegistrationForm'])->name('register');
+routes/web.php:55:    Route::post('register', [RegisterController::class, 'register'])
+routes/web.php:58:    Route::get('password/reset', [ForgotPasswordController::class, 'showLinkRequestForm'])->name('password.request');
+routes/web.php:59:    Route::post('password/email', [ForgotPasswordController::class, 'sendResetLinkEmail'])->name('password.email');
+routes/web.php:61:    Route::get('password/reset/{token}', [ResetPasswordController::class, 'showResetForm'])->name('password.reset');
+routes/web.php:62:    Route::post('password/reset', [ResetPasswordController::class, 'reset'])->name('password.update');
+routes/web.php:64:Route::post('logout', [LoginController::class, 'logout'])->name('logout');
+routes/web.php:67:Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(function () {
+routes/web.php:68:    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+routes/web.php:69:    Route::post('dashboard/notepad', [DashboardController::class, 'saveNotepad'])->name('dashboard.saveNotepad');
+routes/web.php:70:    Route::patch('settings/bulk', [SettingController::class, 'bulkUpdate'])->name('settings.bulkUpdate');
+routes/web.php:71:    Route::get('settings/profile', [SettingController::class, 'profile'])->name('settings.profile');
+routes/web.php:72:    Route::patch('settings/profile', [SettingController::class, 'updateProfile'])->name('settings.updateProfile');
+routes/web.php:73:    Route::resource('settings', SettingController::class)->only(['index', 'edit', 'update']);
+routes/web.php:74:    Route::resource('pages', AdminPageController::class)->except(['show']);
+routes/web.php:75:    Route::resource('categories', AdminCategoryController::class)->except(['show']);
+routes/web.php:76:    Route::resource('brands', AdminBrandController::class)->except(['show']);
+routes/web.php:77:    Route::resource('products', AdminProductController::class)->except(['show']);
+routes/web.php:78:    Route::resource('orders', AdminOrderController::class)->only(['index', 'show', 'create', 'store', 'edit', 'update', 'destroy']);
+routes/web.php:79:    Route::patch('orders/{order}/status', [AdminOrderController::class, 'updateStatus'])->name('orders.updateStatus');
+routes/web.php:80:    Route::resource('news', AdminNewsController::class)->except(['show']);
+routes/web.php:81:    Route::get('users', [UserController::class, 'index'])->name('users.index');
+routes/web.php:85:Route::get('news', [NewsController::class, 'index'])->name('news.index');
+routes/web.php:86:Route::get('news/{slug}', [NewsController::class, 'show'])->name('news.show');
+routes/web.php:89:Route::get('{id}-{slug}', [ProductController::class, 'show'])
+routes/web.php:90:    ->where('id', '[0-9]+')->name('products.show');
+routes/web.php:93:Route::get('{slug}.html', [PageController::class, 'index'])->name('pages.index');
+routes/web.php:96:Route::get('{path}', [CategoryController::class, 'show'])
+routes/web.php:97:    ->where('path', '[a-zA-Z0-9/_-]+')->name('categories.show');
+[exit=0]
+
+[collector exit=0]
