@@ -99,7 +99,7 @@ test('F05 admin saves six lines with a single product hydration query per reques
     $this->actingAs(User::factory()->create(['is_admin' => true]));
     $products = Product::factory()->count(5)->create(['cost' => '5.00'])->all();
     $products[] = $products[0];
-    $lines = array_map(fn (Product $product) => ['product_id' => $product->id, 'qty' => 2], $products);
+    $lines = array_map(fn (Product $product) => ['product_id' => (string) $product->id, 'qty' => 2], $products);
     $data = ['name' => 'Audit Admin Order', 'phone' => '0123456', 'lines' => $lines];
 
     DB::flushQueryLog();
@@ -128,4 +128,34 @@ test('F05 admin saves six lines with a single product hydration query per reques
         ->and($order->items()->where('product_id', $products[0]->id)->count())->toBe(2)
         ->and($order->total)->toBe('65.00')
         ->and([$createSelects, $updateSelects])->toBe([1, 1]);
+});
+
+test('F05 rejects non-scalar product IDs without changing orders', function () {
+    $this->actingAs(User::factory()->create(['is_admin' => true]));
+    $original = Product::factory()->create(['cost' => '5.00']);
+    $other = Product::factory()->create(['cost' => '9.00']);
+    $order = Order::factory()->create(['name' => 'Original order', 'total' => '5.00', 'status' => 'New']);
+    $originalLine = $order->items()->create([
+        'product_id' => $original->id,
+        'title' => $original->title,
+        'price' => $original->cost,
+        'qty' => 1,
+    ]);
+
+    $data = [
+        'name' => 'Changed order',
+        'phone' => '0123456',
+        'lines' => [['product_id' => [$other->id], 'qty' => 1]],
+    ];
+
+    $this->from(route('admin.orders.create'))->post(route('admin.orders.store'), $data)
+        ->assertRedirect(route('admin.orders.create'))
+        ->assertSessionHasErrors('lines.0.product_id');
+    $this->from(route('admin.orders.edit', $order))->patch(route('admin.orders.update', $order), [...$data, 'status' => 'New'])
+        ->assertRedirect(route('admin.orders.edit', $order))
+        ->assertSessionHasErrors('lines.0.product_id');
+    expect(Order::count())->toBe(1)
+        ->and($order->fresh()->name)->toBe('Original order')
+        ->and($order->fresh()->total)->toBe('5.00')
+        ->and($order->items()->sole()->id)->toBe($originalLine->id);
 });

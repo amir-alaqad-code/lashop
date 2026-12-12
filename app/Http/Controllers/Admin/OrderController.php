@@ -57,7 +57,7 @@ class OrderController extends AdminController
             'delivery_method' => ['nullable', 'string', 'max:255'],
             'payment_method' => ['nullable', 'string', 'max:255'],
             'lines' => ['required', 'array', 'min:1'],
-            'lines.*.product_id' => ['required', 'exists:shop_products,id'],
+            'lines.*.product_id' => ['bail', 'required', 'integer', 'exists:shop_products,id'],
             'lines.*.qty' => ['required', 'integer', 'min:1'],
         ]);
 
@@ -112,7 +112,7 @@ class OrderController extends AdminController
             'delivery_method' => ['nullable', 'string', 'max:255'],
             'payment_method' => ['nullable', 'string', 'max:255'],
             'lines' => ['required', 'array', 'min:1'],
-            'lines.*.product_id' => ['required', 'exists:shop_products,id'],
+            'lines.*.product_id' => ['bail', 'required', 'integer', 'exists:shop_products,id'],
             'lines.*.qty' => ['required', 'integer', 'min:1'],
         ]);
 
