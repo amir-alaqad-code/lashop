@@ -1,11 +1,11 @@
-# Lashop في المتصفح
+# Browser preview
 
-أُخذت اللقطات من Laravel ‏13.46.0 يعمل على `127.0.0.1:8195` بإعدادات `APP_ENV=production` و`APP_DEBUG=false` وبعد تخزين الإعدادات والمسارات مؤقتًا وبناء الأصول. استُخدم ملف SQLite مستقل مع إعدادات المتجر وحقول الأقسام والعلامات والمنتجات من كتالوج Lashop الأصلي. تستخدم نسخة المعاينة أسماء وصفية لثلاثة منتجات من بيانات العرض. [إعداد التشغيل](evidence/final/preview-environment.txt).
+The screenshots show Lashop running locally at `127.0.0.1:8195` on Laravel 13.46.0. The preview used built assets, cached config and routes, and `APP_ENV=production` with `APP_DEBUG=false`. A dedicated SQLite copy held the original demo catalog, with descriptive names for three sample products. [Runtime settings](evidence/final/preview-environment.txt)
 
-| اللقطة | ما يظهر فيها |
+| Screenshot | What it shows |
 | --- | --- |
-| [المتجر](screenshots/storefront.jpg) | بطاقات منتجات العرض من المسار `/` |
-| [فلتر العلامة](screenshots/catalog-filter.jpg) | قسم Electronics بعد اختيار Samsung |
-| [السلة](screenshots/cart.jpg) | منتج أضيف عبر الواجهة، ومبلغ السلة ونموذج إكمال الطلب |
+| [Storefront](screenshots/storefront.jpg) | Demo product cards on the home page |
+| [Brand filter](screenshots/catalog-filter.jpg) | Electronics filtered to Samsung |
+| [Cart](screenshots/cart.jpg) | A product added through the site, the cart total, and the checkout form |
 
-صور المتجر من ملفات Lashop الأصلية. ملفات JPEG نفسها خرج المتصفح، والتقاط الجزء العلوي من الصفحة يترك تفاصيل العرض كما ظهرت. [اختبارات HTTP](evidence/final/preview-http.txt).
+The page captures came from the browser. The product photos came from the upstream project. The HTTP log records the routes checked in this local preview. [HTTP checks](evidence/final/preview-http.txt)

@@ -1,39 +1,39 @@
-# سجل الإصلاحات والتحقق
+# Fixes and verification
 
-بدأ التحقق بعد حفظ إشارات المهارات. استُخدم الطلب نفسه وfixture موازٍ على الالتزام الأصلي ثم على الإصلاح. لكل اختبار ثلاثة تكرارات على المصدر الأصلي وثلاثة على النتيجة. [قبل الإصلاح](evidence/verify/before-1.txt) · [بعد الإصلاح](evidence/verify/after-1.txt) · [اختبارات الرجوع](../tests/Feature/AssignmentAuditTest.php).
+The same local requests and fixtures were run three times before and three times after the changes. Priorities reflect observed impact. F03 landed first because F01 needed the same total calculation. [Before](evidence/verify/before-1.txt) · [After](evidence/verify/after-1.txt) · [Regression tests](../tests/Feature/AssignmentAuditTest.php)
 
-ترتيب الأولوية بحسب الأثر المرصود. بدأ التنفيذ بـF03 لاستخدام دالة المجموع نفسها في F01، ثم جاءت الإصلاحات الأخرى في التزامات مستقلة.
+### F01 · Checkout total differs from the cart · Medium
 
-### F01 — فرق التقريب بين السلة والطلب · متوسط
+For two items priced at 0.01 with an exchange rate of 1.666, the cart showed 0.04 and the order stored 0.03. The cart rounded each line and checkout rounded the aggregate. Checkout now saves the total of the rounded cart lines, so both show 0.04 and the stored unit prices remain 0.01. The transaction scan led to the request path, and the checkout test confirmed the customer-facing mismatch.
 
-قبل الإصلاح، تحسب `app/Services/CartService.php:68–81` قيمة كل بند مقربة، بينما تعيد `app/Http/Controllers/Frontend/Shop/OrderController.php:54–57` تقريب مجموع القيم قبل تقريب البنود. عبر `GET /cart` ثم `POST /orders` وباستخدام منتجين بقيمة 0.01 وسعر تحويل 1.666، ظهر 0.04 في السلة وحُفظ 0.03. اختلاف المبلغ يمس ما يتوقعه العميل عند تأكيد الطلب. أكد اختبار F01 إشارة المعاملة الأولية جزئيًا. الإصلاح يستعمل قيمة البنود المحمّلة نفسها، فظهر وحُفظ 0.04 وبقي سعر كل بند الأصلي 0.01. الالتزام `6b2ab9a`.
+Original lines `app/Services/CartService.php:68–81` and `app/Http/Controllers/Frontend/Shop/OrderController.php:54–57`. Fix `6b2ab9a`.
 
-### F02 — إخفاق بحث الطلبات عند وجود رمز LIKE حرفي · منخفض
+### F02 · Literal underscore search misses orders · Low
 
-الموضع الأصلي `app/Http/Controllers/Admin/OrderController.php:18–24`. كانت الشرطة المائلة تسبق الرموز المحجوزة، من دون تعريفها رمز هروب داخل SQLite. اختُبر `GET /admin/orders` بحساب إدارة تجريبي وطلبين باسمَي `Alpha_Beta` و`AlphaXBeta`. فشل البحث الحرفي في إرجاع نتيجة، فيما عاد البحث النصي المختصر بنتيجتين. إضافة شرط `ESCAPE` مع قيمة مربوطة أعادت الطلب الأول وحده وحافظت على نتيجتي البحث المختصر. إشارة المهارة قادت إلى المسار وجرى التأكيد بسلوك الطلب. الالتزام `09ee1a0`.
+Searching the admin order list for `Alpha_Beta` returned zero results because SQLite treated the backslash as a regular character without an `ESCAPE` clause. Adding that clause to the bound pattern returns the literal order. Searching for `Alpha` still returns both fixture orders. The narrower search is useful when a name or reference includes an underscore.
 
-### F03 — تحميل منتجات السلة مرتين · منخفض
+Original lines `app/Http/Controllers/Admin/OrderController.php:18–24`. Fix `09ee1a0`. [Finding and initial search signal](INITIAL_FINDINGS.md)
 
-الموضع الأصلي `app/Http/Controllers/Frontend/Shop/CartController.php:15–20` و`app/Services/CartService.php:79–81`. أكد قياس `GET /cart` مع 12 بندًا إشارة التحميل المكرر. كان الاستعلام يُنفّذ مرة للبنود ومرة للمجموع. أصبحت القراءة الواحدة كافية مع بقاء 12 بندًا والمجموع 36.00. الالتزام `e88f70b`.
+### F03 · Cart loads the same products twice · Low
 
-### F04 — قراءتان زائدتان مع تصفية العلامة · منخفض
+A 12-item cart loaded products once for the lines and again for the total. After reusing the loaded lines, `GET /cart` records one product query instead of two. The same 12 lines and total of 36.00 render. The counted queries confirm the duplicate load flagged by the scan.
 
-الموضع الأصلي `app/Http/Controllers/Frontend/Shop/CategoryController.php:38–68`. عند اختيار علامة كانت الاستعلامات تجلب معرّفات منتجات محددة ثم تحسب أعداد علامات أخرى كان الاستعلام العام قد حسبها بالفعل. تحقق اختبار F04 من 7 منتجات، من بينها منتج مخفي ومنتج خارج القسم. انخفضت قراءات جدول المنتجات من 6 إلى 4، مع بقاء قائمة المنتجات المختارة على نتيجتين وأعداد العلامات 3 و2. التأكيد مستقل لإشارة الاستعلامات الأولية. الالتزام `821e3fc`.
+Original lines `app/Http/Controllers/Frontend/Shop/CartController.php:15–20` and `app/Services/CartService.php:79–81`. Fix `e88f70b`.
 
-### F05 — استعلام تحميل لكل بند في طلب الإدارة · منخفض
+### F04 · Brand filters run two extra queries · Low
 
-الموضع الأصلي `app/Http/Controllers/Admin/OrderController.php:79–94,149–164`. وجد التتبّع استدعاء `findOrFail()` داخل حلقة الحفظ. مع 6 بنود و5 منتجات، سجّل الاختبار 6 قراءات للمنتجات لكل من الإنشاء والتعديل. يستخدم الإصلاح تحميلًا دفعيًا داخل المعاملة، ثم يحفظ البنود الستة من القائمة الأصلية. أصبح عدد قراءات التحميل 1 لكل مسار، وبقي تكرار المنتج ومجموعا 60.00 و65.00 في الاختبار. أكد القياس فرضية الأداء من إشارة المعاملة الأولية. الالتزام `09ba5c5`.
+The category controller loaded selected product IDs and recalculated counts that the original aggregate already had. With seven test products, including a hidden one and one outside the category, product queries fell from six to four. The selected brand still returns two products, and the brand counts stay at three and two. The fixture confirms the scan lead and guards against dropping results.
 
-أظهرت مراجعة F05 الثانية أن تحقق وجود المنتج يسمح بقائمة معرّفات، وأن التحويل العددي يمكن أن يحتفظ بمنتج مختلف. يطلب الإنشاء والتعديل الآن معرّفًا صحيحًا مفردًا قبل فحص وجوده. أثبت اختبار الرجوع أن البند غير المقبول يعيد النموذج مع خطأ تحقق، وأن الطلب الموجود وبنوده ومبلغه تبقى كما كانت. تقبل النماذج المعرّف الرقمي النصي العادي. [الحالة قبل التصحيح](evidence/final/f05-before.txt) · [بعد التصحيح](evidence/final/f05-after.txt). الالتزام `41831a7`.
+Original lines `app/Http/Controllers/Frontend/Shop/CategoryController.php:38–68`. Fix `821e3fc`. [Benchmark](PERFORMANCE_REPORT.md)
 
-## القيود والنتائج غير المؤكدة
+### F05 · Admin order writes load one product per line · Low
 
-قيس زمن الاستجابة وذاكرة PHP في عينة محلية خاصة بـ F04. قورنت الاستعلامات بالاعتماديات الأصلية ثم حُدّثت الحزم. [تقرير الأداء](PERFORMANCE_REPORT.md) · [تقرير الأمان](SECURITY_REPORT.md).
+Create and update called `findOrFail()` inside the loop. Each request loaded products six times for six lines and five distinct products. Batch loading inside the transaction brings that down to one read. The requests still save all six lines, including both for the repeated product, and the totals remain 60.00 and 65.00 for create and update. The transaction scan led to the loop, and query logging confirmed the extra reads.
 
-## مراجعتي الشخصية
+Original lines `app/Http/Controllers/Admin/OrderController.php:79–94,149–164`. Fix `09ba5c5`.
 
-1. ما الدليل على أن الملفات التي خضعت لأول فحص هي كود الإصدار الأصلي؟
-2. كيف أفسّر فرق التقريب في F01، وأين أرى المبلغ الذي حُفظ فعليًا؟
-3. لماذا كانت إشارة SQL الخام في بحث الواجهة إنذارًا كاذبًا في الموضع المفحوص؟
-4. كيف أقارن إجمالي استعلامات F05 بالاستعلامات التي تحمّل النماذج تحديدًا؟
-5. هل جربت فك الملف في مجلد جديد، وهل تطابق طريقة الرفع تعليمات الدكتور؟
+A follow-up check found that the existence rule could accept an array, and integer conversion could then select the wrong product. Both requests now validate a single integer product ID before checking existence. Tests show that malformed lines return an error and leave existing orders intact. Ordinary numeric strings still pass. Fix `41831a7`. [Before validation fix](evidence/final/f05-before.txt) · [After](evidence/final/f05-after.txt)
+
+## Scope
+
+The query comparison used the original dependency lockfile to isolate the application changes. The HTTP and memory results cover one local filter route. Package updates and broader security scope are documented separately. [Performance](PERFORMANCE_REPORT.md) · [Security](SECURITY_REPORT.md) · [Review notes](SUBMISSION.md#personal-review-notes)

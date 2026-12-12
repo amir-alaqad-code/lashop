@@ -1,17 +1,17 @@
-# تقرير مراجعة الكود
+# Code review
 
-ربطت المهارة `laravel-architecture-audit` بين تعريف المسار، المعاملة وتغييرات الحالة. ثم استخدم التحقق طلبات التطبيق ومحتوى العرض وقاعدة SQLite لتمييز الخلل عن اختلاف الأسلوب. [الفحص الأولي](evidence/initial/architecture-ready.txt) · [إعادة الفحص](evidence/after/architecture.txt).
+The architecture scan traced routes, transactions, and state changes. Local requests and SQLite assertions then checked what the affected code actually did. [Initial scan](evidence/initial/architecture-ready.txt) · [Rerun](evidence/after/architecture.txt)
 
-| ID | القرار في الكود |
+| ID | Design decision |
 | --- | --- |
-| F01 | مصدر مبلغ Checkout أصبح مجموع بنود السلة المقربة من `CartService`. يصل المستخدم من السلة إلى `POST /orders`، وتبقى أسعار البنود الأصلية في الطلب. |
-| F02 | تتم المطابقة في أعمدة الاسم والبريد والهاتف باستخدام شرط ثابت ومعامل مربوط. أضيفت صياغة `ESCAPE` نفسها الموجودة في بحث الواجهة. |
-| F03 | يحضّر Controller البنود مرة واحدة ويستخدم واجهة `CartService::total()` الموجودة، مع دعم نتيجة جاهزة. |
-| F04 | يحسب Controller حدود القسم مرة واحدة ويستخدم استعلام عد العلامات الموجود مع إبقاء ترشيح قائمة المنتجات. |
-| F05 | شارك مسارا الكتابة خطوة تحميل المنتجات وحفظ البنود في تابع خاص داخل Controller. استمرت المعاملة لكل مسار، ويُحتسب مجموع الطلب من البنود عند الإنشاء والتعديل. |
+| F01 | Use the rounded cart lines as the source of the checkout total. Preserve the original item prices on the order. |
+| F02 | Keep name, email, and phone search parameter-bound. Give the literal escape character the same meaning as in storefront search. |
+| F03 | Load the cart lines once and pass them to the existing total calculation. |
+| F04 | Reuse the category's brand counts and keep the selected-brand filter on the product list. |
+| F05 | Share product loading and line persistence between create and update. Keep each write transactional and calculate totals from the order lines. |
 
-توثّق [IMPROVEMENTS](IMPROVEMENTS.md) مواضع المصدر الأصلي، والاختبارات والتأثير المتوقع. بقيت التغييرات محلية إلى المسارات المعنية.
+The changes stay within the controllers and cart service for the affected requests. The source locations and regression checks are in the [fix log](IMPROVEMENTS.md).
 
-## القيود
+## Scope
 
-المراجعة تركز على حالات مثبتة. لم يُقيّم كل Controller على أي مقياس معماري شامل، ولم تُختبر معاملات متزامنة في بيئة متعددة المستخدمين.
+The review followed the tested request paths. Concurrent updates and controllers outside those paths would need separate coverage.

@@ -1,26 +1,22 @@
-# تقرير الاختبارات
+# Test results
 
-التنفيذ بتاريخ 12 ديسمبر 2026 بواسطة Pest ‏4.7.3 على PHP ‏8.4.28 وSQLite ‏3.54.1. أعدت مهارة `laravel-testing-audit` تشغيل مجموعة الاختبارات والتقاط مواضع assertions واختيار قاعدة الاختبار. [الفحص الأولي](evidence/initial/testing-ready.txt) · [إعادة الفحص](evidence/after/testing.txt).
+The recorded runs used Pest 4.7.3, PHP 8.4.28, and SQLite 3.54.1 on 12 December 2026. [Initial QA scan](evidence/initial/testing-ready.txt) · [Rerun](evidence/after/testing.txt)
 
-| المرحلة | ناجحة | فاشلة | Assertions |
+| Run | Passed | Failed | Assertions |
 | --- | ---: | ---: | ---: |
-| مجموعة المشروع الأصلية قبل التعديلات | 176 | 0 | 452 |
-| اختبارات F01–F05 على المصدر الأصلي | 0 | 5 | 29 |
-| اختبارات F01–F05 بعد الإصلاح | 5 | 0 | 29 |
-| المجموعة العامة قبل معالجة حالة F05 الإضافية | 181 | 0 | 481 |
-| المجموعة بعد معالجة F05 وعلى القفل الأصلي | 182 | 0 | 493 |
-| المجموعة النهائية بعد تثبيت القفل الجديد في مجلد مستقل | 182 | 0 | 493 |
+| Original upstream suite | 176 | 0 | 452 |
+| F01–F05 on the original revision | 0 | 5 | 29 |
+| F01–F05 after fixes | 5 | 0 | 29 |
+| Suite before the extra F05 validation case | 181 | 0 | 481 |
+| Suite with the F05 case on the original lockfile | 182 | 0 | 493 |
+| Clean install with the final lockfile | 182 | 0 | 493 |
 
-[خط الأساس](evidence/baseline/original-tests.txt) · [قبل الإصلاح](evidence/verify/before-1.txt) · [بعد الإصلاح](evidence/verify/after-1.txt) · [اختبارات الرجوع](../tests/Feature/AssignmentAuditTest.php) · [المجموعة النهائية](evidence/final/qa-final.txt) · [فحص Pint](evidence/final/pint-final.txt).
+[Upstream run](evidence/baseline/original-tests.txt) · [Failing cases](evidence/verify/before-1.txt) · [Passing cases](evidence/verify/after-1.txt) · [Final run](evidence/final/qa-final.txt) · [Pint](evidence/final/pint-final.txt)
 
-`php artisan test tests/Feature/AssignmentAuditTest.php --no-ansi` هو مدخل الاختبارات الجديدة. على مضيف Codex، كانت استدعاءات `is_readable()` و`is_writable()` تعطي نتيجة سالبة في بعض مسارات مساحة العمل، رغم إمكان قراءة وكتابة الملفات فعليًا. استخدم التنفيذ متغيرات Laravel لمسارات caches المؤقتة و`--bootstrap` لملف مؤقت يستدعي `vendor/autoload.php` الأصلي. استُخدمت الإعدادات نفسها قبل التغيير وبعده. يظهر الأمر في الدليل مع اسم المجلد المؤقت مختصرًا. [محاولة PHPUnit الأولى](evidence/baseline/phpunit-sandbox-attempt.txt).
+Run `php artisan test tests/Feature/AssignmentAuditTest.php --no-ansi` for the regression cases. The baseline migrations and seeders ran on a fresh SQLite file. Pest uses a separate in-memory database. [Tests](../tests/Feature/AssignmentAuditTest.php) · [Migrations and seeders](evidence/baseline/migrate-seed.txt)
 
-شغّلت قاعدة SQLite ملفية جديدة الأمر `migrate --seed` ضمن خط الأساس. تستخدم اختبارات Pest قاعدة مستقلة في الذاكرة. [migrations وseeders](evidence/baseline/migrate-seed.txt).
+## Setup notes and scope
 
-## القيود
+The runner reported false negatives for some file readability and writability checks. The comparison used the same temporary Laravel cache paths and PHPUnit bootstrap on both revisions. Some saved logs shorten absolute paths to markers such as `<workspace>`. [First PHPUnit attempt](evidence/baseline/phpunit-sandbox-attempt.txt)
 
-لم تُقَس نسبة تغطية الأسطر، ويقتصر تحقق المتصفح على سيناريو المعاينة المحلي الموثق. بقي تشغيل Linux/macOS وSMTP خارجي خارج الجولة. [المعاينة واللقطات](PREVIEW.md).
-
-تعذّر وصول عميل HTTP في المحاولة الأولى. أمكن التحقق لاحقًا من المسارات المحلية بالمتصفح وعميل HTTP. [محاولة الخط الأساس](evidence/baseline/http-client-sandbox-attempt.txt) · [نتائج المعاينة](evidence/final/preview-http.txt).
-
-استُبدلت المسارات المحلية المطلقة في بعض المخرجات بعلامات مثل `<workspace>` دون تغيير نتائج الاختبارات.
+The first HTTP attempt could not reach the local instance. The final local preview was checked with both a browser and an HTTP client. Browser coverage is limited to that preview. Linux, macOS, external SMTP, and line coverage were outside this run. [First HTTP attempt](evidence/baseline/http-client-sandbox-attempt.txt) · [Final HTTP checks](evidence/final/preview-http.txt)

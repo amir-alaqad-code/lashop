@@ -1,13 +1,15 @@
-# تقرير قاعدة البيانات
+# Database review
 
-يستخدم المشروع SQLite. يُعرّف `Product` علاقتي `category` و`brand` في `app/Models/Shop/Product.php:44–52`، ويعرّف `Order` علاقة `items` في `app/Models/Shop/Order.php:37–40`. راجعت مهارة `laravel-database-audit` العلاقات، استدعاءات التحميل، ومواقع الفهارس والمفاتيح الخارجية. [الفحص الأولي](evidence/initial/database-ready.txt) · [إعادة الفحص](evidence/after/database.txt).
+Lashop uses SQLite. `Product` belongs to a category and a brand. `Order` has many items. The scan looked at relationship access, repeated loads, and the schema's foreign keys and indexes. [Product model](../app/Models/Shop/Product.php#L44) · [Order model](../app/Models/Shop/Order.php#L37) · [Initial scan](evidence/initial/database-ready.txt) · [Rerun](evidence/after/database.txt)
 
-- **F03**. جلب `CartService::items()` يقرأ المنتجات باستعلام دفعي. كانت المشكلة استدعاء الجلب مرتين في الطلب نفسه. أعاد Controller استخدام نتيجة الاستعلام لحساب المجموع.
-- **F04**. كانت المجموعة المختارة تحتوي فقط المنتجات التي تنتمي إلى العلامات المختارة. لذلك فإن استبعاد تلك المجموعة عند حساب عدد أي علامة أخرى لا يغير عدّها. اختُصر استعلاما المعرفات وإعادة التجميع إلى استخدام العد الموجود أصلًا، مع إبقاء فلتر العلامة في استعلام النتائج.
-- **F05**. كان Admin OrderController يجلب نموذج المنتج داخل حلقة لكل بند في الإنشاء والتعديل. جلب المنتجات دفعة واحدة داخل المعاملة ثم فهرسها بالمعرّف في الذاكرة. يعيد الحفظ المرور على البنود الأصلية ويحفظ لقطات السعر والعنوان لكل بند، حتى مع تكرار المنتج.
+| ID | Query change |
+| --- | --- |
+| F03 | Cart item loading already used a batch query. The request used to call it twice, so the total now uses the loaded lines. |
+| F04 | Excluding products from the selected brands could not change counts for any other brand. The controller reuses the existing aggregate and applies the filter to the product list. |
+| F05 | Product reads move out of the per-line loop for order create and update. The transaction loads products by ID once and still saves every submitted line, including repeated products, with its own title and price snapshot. |
 
-الإنشاء والتعديل في اختبار F05 يمران بالـvalidation الفعلي والحفظ. ما زال العد الكلي يشمل التحقق وكتابة البنود. يوضح [تقرير الأداء](PERFORMANCE_REPORT.md) العد المستهدف والعد الكلي. [قبل الإصلاح](evidence/verify/before-1.txt) · [بعد الإصلاح](evidence/verify/after-1.txt) · [اختبارات الرجوع](../tests/Feature/AssignmentAuditTest.php).
+The F05 total includes validation and writes. The product lookup count tracks only the model reads affected by batching. [Query counts](PERFORMANCE_REPORT.md) · [Before](evidence/verify/before-1.txt) · [After](evidence/verify/after-1.txt) · [Regression tests](../tests/Feature/AssignmentAuditTest.php)
 
-## القيود
+## Scope
 
-لم يتغير المخطط ولم تُضف فهارس. جرد الفهارس في D03 لا يثبت وحده نقص فهرس. لم يُجرَ `EXPLAIN QUERY PLAN` مدعوم بحجم إنتاج، ولذلك بقي أي اقتراح فهرس غير محسوم. يستخدم التحقق SQLite في الذاكرة بتاريخ الاختبار.
+The checks used in-memory SQLite fixtures. The index inventory is a starting point for review. An index recommendation would need a query plan and representative data. The fixes use the existing schema.

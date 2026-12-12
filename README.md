@@ -1,6 +1,6 @@
 # Lashop · Laravel audit and fixes
 
-Lashop is Igor Veselov’s MIT-licensed Laravel storefront with a product catalog, cart, customer accounts, and an admin order workflow. This case study starts from upstream `v2.0`. It follows five reported problems from source inspection through local verification, fixes, and regression tests. [Original project and revision](https://github.com/igoves/lashop/tree/3e0c1ea81fb2b2cd7945dc10bc3f146dca282464) · [MIT license](LICENSE)
+This case study follows five fixes in Lashop, Igor Veselov’s MIT-licensed Laravel storefront. The catalog, checkout, and admin order screens gave the review real request paths to exercise with local SQLite fixtures. The baseline is upstream `v2.0`, commit `3e0c1ea81fb2b2cd7945dc10bc3f146dca282464` from 13 June 2026. [Upstream source](https://github.com/igoves/lashop/tree/3e0c1ea81fb2b2cd7945dc10bc3f146dca282464) · [MIT license](LICENSE)
 
 ![Lashop storefront captured from the local production-mode preview](docs/screenshots/storefront.jpg)
 
@@ -17,6 +17,8 @@ Lashop is Igor Veselov’s MIT-licensed Laravel storefront with a product catalo
 | F05 | Batch product reads and require each order line to reference one integer ID | Product lookups per admin order request went from 6 to 1, and malformed lines leave orders unchanged |
 
 [Evidence and scope](docs/IMPROVEMENTS.md) · [Query fixtures and method](docs/PERFORMANCE_REPORT.md) · [Package audits](docs/SECURITY_REPORT.md)
+
+The final test run passed 182 tests with 493 assertions. Filtering a category used 10 queries instead of 12 in the fixed-data test. [Test results](docs/TESTING_REPORT.md) · [Query counts](docs/PERFORMANCE_REPORT.md#query-counts)
 
 ## Run locally
 
@@ -90,6 +92,6 @@ The collector uses ripgrep. The five installed upstream skills, their Git revisi
 | [Database](docs/DATABASE_REPORT.md) | Eloquent access patterns and SQLite |
 | [Code review](docs/CODE_REVIEW_REPORT.md) | Causes and boundaries of the changes |
 | [Testing](docs/TESTING_REPORT.md) | Original suite, failing reproductions, and final checks |
-| [Assignment handoff](docs/SUBMISSION.md) | Task checklist, personal review, and GitHub publishing |
+| [Audit case study](docs/SUBMISSION.md) | Baseline, evidence map, and review notes |
 
-The screenshots were taken from the running application with production settings and a dedicated local SQLite database. The documentation distinguishes this preview from a public deployment.
+The screenshots show a local preview with production settings and a dedicated SQLite database. [Preview details](docs/PREVIEW.md)

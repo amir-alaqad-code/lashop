@@ -1,31 +1,29 @@
-# تقرير الأداء
+# Performance review
 
-رصدت المهارة `laravel-performance-audit` مواقع تحميل النتائج والكاش وأحجام الأصول المبنية. جرى التحقق لاحقًا بعدّ الاستعلامات داخل طلبات Laravel، تحت إعدادات اختبار ثابتة. [الفحص الأولي](evidence/initial/performance-ready.txt) · [إعادة الفحص](evidence/after/performance.txt).
+The initial scan marked query, cache, and asset paths for follow-up. The strongest comparison came from counting SQL during feature requests with fixed data. [Initial scan](evidence/initial/performance-ready.txt) · [Rerun](evidence/after/performance.txt)
 
-## القياس
+## Query counts
 
-Windows NT 10.0.26300.0، معالج Intel x64 مع 16 معالجًا منطقيًا، PHP ‏8.4.28 وSQLite ‏3.54.1. تستخدم `phpunit.xml` قاعدة `:memory:` وcache/session من نوع `array`. أُنشئت fixtures قبل تفعيل `DB::enableQueryLog()`. تم مسح السجل قبل كل طلب. لكل حالة ثلاث عمليات تشغيل مستقلة قبل التغيير وثلاث بعدها. ثبتت الأعداد في التكرارات الثلاثة. [البيئة](evidence/baseline/source.txt) · [SQLite](evidence/baseline/sqlite.txt) · [المخرجات](evidence/verify/).
+Both versions ran on Windows NT 10.0.26300.0, an Intel x64 host with 16 logical processors, using PHP 8.4.28 and SQLite 3.54.1. The tests use in-memory SQLite and array-backed cache and sessions. Each fixture was built before enabling `DB::enableQueryLog()`. The log was cleared before each request. Counts matched across three runs per version. [Environment](evidence/baseline/source.txt) · [SQLite version](evidence/baseline/sqlite.txt) · [Test setup](../phpunit.xml)
 
-| ID | المسار والعينة | مجموع استعلامات الطلب قبل ← بعد | العد المستهدف قبل ← بعد |
+| ID | Request and fixture | Total queries, before → after | Target queries, before → after |
 | --- | --- | --- | --- |
-| F03 | `GET /cart`، 12 منتجًا، وحدة لكل منتج | 5 ← 4 | تحميل منتجات السلة 2 ← 1 |
-| F04 | `GET /audit-catalog?brand[]=…`، 7 منتجات، علامتان، اختيار علامة | 12 ← 10 | جميع استعلامات `shop_products` من 6 إلى 4 |
-| F05 | `POST /admin/orders`، 6 بنود من 5 منتجات | 21 ← 16 | تحميل المنتجات 6 ← 1 |
-| F05 | `PATCH /admin/orders/{order}`، العينة نفسها مع تغيير كمية بند | 21 ← 16 | تحميل المنتجات 6 ← 1 |
+| F03 | `GET /cart`, one unit of each of 12 products | 5 → 4 | Product loads 2 → 1 |
+| F04 | `GET /audit-catalog`, seven products and one of two brands selected | 12 → 10 | Queries on `shop_products` 6 → 4 |
+| F05 | `POST /admin/orders`, six lines and five distinct products | 21 → 16 | Product loads 6 → 1 |
+| F05 | `PATCH /admin/orders/{order}`, same order with one quantity changed | 21 → 16 | Product loads 6 → 1 |
 
-قارنت الاختبارات استعلامات Laravel ونتائج العرض أو الحفظ. في F04 بقي عدد العلامتين 3 و2، وعرضت قائمة النتائج منتجين بعد اختيار العلامة. في F05 بقيت البنود الستة محفوظة، ومنها بندان للمنتج المكرر. [قبل الإصلاح](evidence/verify/before-1.txt) · [بعد الإصلاح](evidence/verify/after-1.txt) · [اختبارات الرجوع](../tests/Feature/AssignmentAuditTest.php).
+F04 still returned two products and brand counts of three and two. F05 still saved six lines, including both lines for the repeated product. [Before](evidence/verify/before-1.txt) · [After](evidence/verify/after-1.txt) · [Regression tests](../tests/Feature/AssignmentAuditTest.php)
 
-## اختبار HTTP والذاكرة لـ F04
+## Local HTTP and memory sample
 
-قيس المسار `GET /electronics?brand[0]=2` على المضيف نفسه، باستخدام PHP ‏8.4.28 وLaravel ‏13.15.0 ونسختين من قاعدة SQLite نفسها التي تحوي 65 منتجًا و20 قسمًا و8 علامات. بقي التطبيق نفسه بين الجولتين، وكان الاختلاف محصورًا في نسخة Controller الخاصة بـ F04. شُغّل الخادمان محليًا على منفذين منفصلين بإعدادات الإنتاج، مع cache وsession من نوع `array` وتعطيل CLI opcache. تلت خمس طلبات إحماء عشرة قياسات لكل حالة، مع تبديل ترتيب الطلبات.
+F04 was also measured on `GET /electronics?brand[0]=2`. Both local servers used PHP 8.4.28, Laravel 13.15.0, and copies of the same catalog with 65 products, 20 categories, and eight brands. Only the F04 controller differed. The runs used production settings, array cache and sessions, and disabled CLI OPcache. Each side had five warm-up requests and ten timed requests, with the request order alternated. [Raw runs and method](evidence/final/f04-http-and-memory.txt)
 
-| المؤشر | قبل | بعد |
+| Median | Before | After |
 | --- | ---: | ---: |
-| وسيط `curl time_total` | 207.47 ms | 197.62 ms |
-| وسيط `memory_get_peak_usage(false)` | 24,798,872 B | 24,793,040 B |
+| `curl time_total` | 207.47 ms | 197.62 ms |
+| `memory_get_peak_usage(false)` | 24,798,872 bytes | 24,793,040 bytes |
 
-تداخل نطاقا الزمن في العينة، وفرق الذاكرة أقل من 6 KB. الاستنتاج مستند أساسًا إلى عدّ الاستعلامات. مقياس الذاكرة يشمل إقلاع PHP وLaravel، ومقارنة الزمن محلية على مسار واحد. زمن مجموعة Pest يشمل تهيئة الاختبارات، وأحجام Vite تخص البناء. [العينات الخام وطريقة القياس](evidence/final/f04-http-and-memory.txt) · [بناء الواجهة](evidence/final/vite-build.txt).
+## Scope
 
-## القيود
-
-العينة صغيرة داخل عملية الاختبار. لم يُقَس أثر الكاش مع خادم إنتاج، ولا نسبة إصابة الكاش، ولا الأداء المتزامن. لا تُعمم الأرقام على نظام قاعدة بيانات آخر.
+The response-time ranges overlap. Peak PHP memory includes application startup and differs by less than 6 KB. The reliable change in this sample is the SQL count. Cache hit rate, concurrent load, and other database engines were outside the measurement.
