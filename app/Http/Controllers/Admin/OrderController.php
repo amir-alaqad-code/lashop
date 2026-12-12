@@ -76,22 +76,7 @@ class OrderController extends AdminController
                 'status' => 'New',
             ]);
 
-            $total = 0;
-
-            foreach ($validated['lines'] as $line) {
-                $product = Product::findOrFail($line['product_id']);
-                $subtotal = round((float) $product->cost * $line['qty'] * $rate, 2);
-                $total += $subtotal;
-
-                $order->items()->create([
-                    'product_id' => $product->id,
-                    'title' => $product->title,
-                    'price' => $product->cost,
-                    'qty' => $line['qty'],
-                ]);
-            }
-
-            $order->update(['total' => $total]);
+            $this->addItems($order, $validated['lines'], $rate);
 
             return $order;
         });
@@ -146,26 +131,35 @@ class OrderController extends AdminController
 
             $order->items()->delete();
 
-            $total = 0;
-
-            foreach ($validated['lines'] as $line) {
-                $product = Product::findOrFail($line['product_id']);
-                $subtotal = round((float) $product->cost * $line['qty'] * $rate, 2);
-                $total += $subtotal;
-
-                $order->items()->create([
-                    'product_id' => $product->id,
-                    'title' => $product->title,
-                    'price' => $product->cost,
-                    'qty' => $line['qty'],
-                ]);
-            }
-
-            $order->update(['total' => $total]);
+            $this->addItems($order, $validated['lines'], $rate);
         });
 
         return redirect()->route('admin.orders.show', $order)
             ->with('success', 'Order #'.$order->id.' updated.');
+    }
+
+    /**
+     * @param  array<array{product_id: int|string, qty: int|string}>  $lines
+     */
+    private function addItems(Order $order, array $lines, float $rate): void
+    {
+        $productIds = array_map('intval', array_column($lines, 'product_id'));
+        $products = Product::query()->findOrFail($productIds)->keyBy('id');
+
+        $total = 0;
+        foreach ($lines as $line) {
+            $product = $products->get((int) $line['product_id']);
+            $total += round((float) $product->cost * $line['qty'] * $rate, 2);
+
+            $order->items()->create([
+                'product_id' => $product->id,
+                'title' => $product->title,
+                'price' => $product->cost,
+                'qty' => $line['qty'],
+            ]);
+        }
+
+        $order->update(['total' => $total]);
     }
 
     public function updateStatus(Request $request, Order $order): RedirectResponse
