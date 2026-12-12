@@ -1,0 +1,10 @@
+2026-12-12T12:15:06.4207755+02:00
+$ 
+php
+ 
+-v
+PHP 8.4.28 (cli) (built: Nov 18 2026 00:57:45) (NTS Visual C++ 2022 x64)
+Copyright (c) The PHP Group
+Built by The PHP Group
+Zend Engine v4.4.28, Copyright (c) Zend Technologies
+[exit=0]

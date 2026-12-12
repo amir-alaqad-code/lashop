@@ -1,0 +1,12 @@
+2026-12-12T12:16:00.8280073+02:00
+php --ri sqlite3
+
+sqlite3
+
+SQLite3 support => enabled
+SQLite Library => 3.54.1
+
+Directive => Local Value => Master Value
+sqlite3.extension_dir => no value => no value
+sqlite3.defensive => On => On
+[exit=0]

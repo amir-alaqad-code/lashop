@@ -1,0 +1,4 @@
+Official PHP for Windows archive
+https://downloads.php.net/~windows/releases/php-8.4.28-nts-Win32-vs17-x64.zip
+PHP 8.4.28 NTS x64 SHA-256 c1f9280588b7b6ad7b518969022f0b0175f106fab9d0639ad0e4ce7cd47ac1ed
+Verified against https://windows.php.net/downloads/releases/releases.json

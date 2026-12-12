@@ -1,0 +1,1 @@
+metadata fetched 2026-12-12T10:59:40.4905998+02:00 repo igoves/lashop license MIT default_branch master last push 2026-10-21T18:19:24.0000000Z archived False

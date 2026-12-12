@@ -1,0 +1,22 @@
+2026-12-12T12:15:08.4282918+02:00
+$ 
+php
+ 
+artisan migrate:status --no-ansi
+
+ Migration name .. Batch / Status 
+ 0001_01_01_000000_create_users_table .. [1] Ran 
+ 0001_01_01_000001_create_cache_table .. [1] Ran 
+ 0001_01_01_000002_create_jobs_table .. [1] Ran 
+ 2026_06_11_000001_create_shop_tables .. [1] Ran 
+ 2026_06_11_000002_add_is_admin_to_users_table .. [1] Ran 
+ 2026_06_12_000001_create_shop_brands_table .. [1] Ran 
+ 2026_06_12_000002_add_show_in_menu_to_pages_table .. [1] Ran 
+ 2026_06_12_000003_add_show_in_footer_to_pages_table .. [1] Ran 
+ 2026_06_12_000004_add_status_to_shop_orders_table .. [1] Ran 
+ 2026_06_12_000005_add_delivery_payment_to_shop_orders_table .. [1] Ran 
+ 2026_06_12_000006_add_user_id_to_shop_orders_table .. [1] Ran 
+ 2026_06_12_000006_create_news_table .. [1] Ran 
+ 2026_06_12_000007_add_dashboard_notepad_to_users_table .. [1] Ran 
+
+[exit=0]

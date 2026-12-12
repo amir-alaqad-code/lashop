@@ -1,0 +1,7 @@
+2026-12-12T12:16:11.0328691+02:00
+php artisan serve --host=127.0.0.1 --port=8000 --no-reload
+GET / 000   (curl exit=7)
+GET /login 000   (curl exit=7)
+GET /cart 000   (curl exit=7)
+GET /sitemap.xml 000   (curl exit=7)
+GET /admin 000   (curl exit=7)

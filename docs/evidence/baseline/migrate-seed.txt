@@ -1,0 +1,39 @@
+2026-12-12T12:15:06.9021256+02:00
+$ 
+php
+ 
+artisan migrate --seed --no-ansi
+
+ INFO Preparing database. 
+
+ Creating migration table .. 11.63ms DONE
+
+ INFO Running migrations. 
+
+ 0001_01_01_000000_create_users_table .. 27.64ms DONE
+ 0001_01_01_000001_create_cache_table .. 17.44ms DONE
+ 0001_01_01_000002_create_jobs_table .. 26.72ms DONE
+ 2026_06_11_000001_create_shop_tables .. 53.80ms DONE
+ 2026_06_11_000002_add_is_admin_to_users_table .. 4.91ms DONE
+ 2026_06_12_000001_create_shop_brands_table .. 49.25ms DONE
+ 2026_06_12_000002_add_show_in_menu_to_pages_table .. 4.84ms DONE
+ 2026_06_12_000003_add_show_in_footer_to_pages_table .. 4.77ms DONE
+ 2026_06_12_000004_add_status_to_shop_orders_table .. 5.01ms DONE
+ 2026_06_12_000005_add_delivery_payment_to_shop_orders_table .. 9.37ms DONE
+ 2026_06_12_000006_add_user_id_to_shop_orders_table .. 25.96ms DONE
+ 2026_06_12_000006_create_news_table .. 18.95ms DONE
+ 2026_06_12_000007_add_dashboard_notepad_to_users_table .. 5.75ms DONE
+
+
+ INFO Seeding database. 
+
+ Database\Seeders\AdminUserSeeder .. RUNNING 
+ Database\Seeders\AdminUserSeeder .. 210 ms DONE 
+
+ Database\Seeders\CustomerUserSeeder .. RUNNING 
+ Database\Seeders\CustomerUserSeeder .. 207 ms DONE 
+
+ Database\Seeders\SettingsSeeder .. RUNNING 
+ Database\Seeders\SettingsSeeder .. 66 ms DONE 
+
+[exit=0]

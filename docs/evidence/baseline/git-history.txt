@@ -1,0 +1,11 @@
+History verified after importing the original repository bundle
+2026-12-12T11:04:25.5244432+02:00
+false
+Original reachable commits: 45
+https://github.com/igoves/lashop.git
+3e0c1ea 2026-06-13 fix test
+875710d 2026-06-13 fix lint
+ed3acdc 2026-06-13 migrate to laravel 13
+8715f99 2020-06-10 update laravel to 7.3
+8f22a0c 2019-07-20 upd
+v2.0
