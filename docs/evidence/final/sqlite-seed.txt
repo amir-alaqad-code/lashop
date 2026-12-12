@@ -1,0 +1,9 @@
+2026-12-12T17:23:11.0321517+02:00
+php artisan db:seed --class=SettingsSeeder --no-ansi
+
+ INFO Seeding database. 
+
+ Database\Seeders\SettingsSeeder .. RUNNING 
+ Database\Seeders\SettingsSeeder .. 98 ms DONE 
+
+[exit=0]

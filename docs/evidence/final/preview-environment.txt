@@ -1,0 +1,21 @@
+2026-12-12T17:31:47.2320936+02:00
+Final lockfile and built Vite assets. Dedicated copy of the demo catalog database.
+
+ INFO Configuration cached successfully. 
+
+
+ INFO Routes cached successfully. 
+
+
+ Environment .. 
+ Application Name .. Lashop 
+ Laravel Version .. 13.46.0 
+ PHP Version .. 8.4.28 
+ Composer Version .. 2.8.12 
+ Environment .. production 
+ Debug Mode .. OFF 
+ URL .. 127.0.0.1:8195 
+ Maintenance Mode .. OFF 
+ Timezone .. UTC 
+ Locale .. en 
+

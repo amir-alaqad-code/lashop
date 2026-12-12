@@ -1,4 +1,5 @@
-2026-12-12T17:12:44.9787361+02:00
+2026-12-12T17:19:14.4671401+02:00
+Runtime from the previous verified archive at b13e208. Copied the final regression test only.
 php artisan test --no-ansi --filter=non-scalar
-{"tool":"pest","result":"failed","tests":1,"passed":0,"assertions":1,"duration_ms":527,"failed":1,"failures":[{"test":"P\\Tests\\Feature\\AssignmentAuditTest::__pest_evaluable_F05_rejects_non_scalar_product_IDs_without_changing_orders","file":"<project>\\vendor\\laravel\\framework\\src\\Illuminate\\Testing\\TestResponseAssert.php","line":45,"message":"Expected response status code [422] but received 302.\nFailed asserting that 302 is identical to 422."}]}
+{"tool":"pest","result":"failed","tests":1,"passed":0,"assertions":2,"duration_ms":473,"failed":1,"failures":[{"test":"P\\Tests\\Feature\\AssignmentAuditTest::__pest_evaluable_F05_rejects_non_scalar_product_IDs_without_changing_orders","file":"<previous-project>\\vendor\\laravel\\framework\\src\\Illuminate\\Testing\\TestResponseAssert.php","line":45,"message":"Failed asserting that two strings are equal.\n--- Expected\n+++ Actual\n@@ @@\n-'http://127.0.0.1:8000/admin/orders/create'\n+'http://127.0.0.1:8000/admin/orders/2'"}]}
 [exit=1]

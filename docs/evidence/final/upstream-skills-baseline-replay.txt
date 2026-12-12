@@ -1,0 +1,134 @@
+2026-12-12T17:17:34.8723213+02:00
+Read-only skill-guided source replay against 3e0c1ea81fb2b2cd7945dc10bc3f146dca282464
+Each Git query reads the original commit. The historical initial collector results are kept under docs/evidence/initial.
+
+[laravel-owasp-security] Route trust boundaries, database bindings and Blade CSRF
+git grep -n -E 'auth|admin|@csrf|whereRaw|Fillable' 3e0c1ea81fb2b2cd7945dc10bc3f146dca282464 -- routes/web.php app/Http/Middleware/IsAdmin.php app/Http/Controllers/Frontend/SearchController.php app/Models/User.php resources/views/frontend/shop/cart.blade.php
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:app/Http/Controllers/Frontend/SearchController.php:43:                ->whereRaw("title LIKE ? ESCAPE '\\'", [$like])
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:app/Http/Middleware/IsAdmin.php:17:        if (! $request->user()->is_admin) {
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:app/Models/User.php:8:use Illuminate\Database\Eloquent\Attributes\Fillable;
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:app/Models/User.php:15:#[Fillable(['name', 'email', 'password'])]
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:app/Models/User.php:37:            'is_admin' => 'boolean',
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:resources/views/frontend/shop/cart.blade.php:23:                    @csrf
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:resources/views/frontend/shop/cart.blade.php:117:                                @csrf
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:routes/web.php:67:Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(function () {
+[exit=0]
+
+[frontend-performance-review] Vite entrypoint, render path, images and cache call sites
+git grep -n -E '@vite|lazy|<img|CartService|paginate|setting\(' 3e0c1ea81fb2b2cd7945dc10bc3f146dca282464 -- resources/views/frontend/layouts/app.blade.php resources/views/frontend/partials/product-card.blade.php app/Services/CartService.php app/Http/Controllers/Frontend/Shop/CategoryController.php
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:app/Http/Controllers/Frontend/Shop/CategoryController.php:85:                ->paginate((int) setting('products_count', 6))
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:app/Services/CartService.php:11:class CartService
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:app/Services/CartService.php:99:        return (float) setting('rate', 1);
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:resources/views/frontend/layouts/app.blade.php:3:    <title>@yield('title', setting('site_name', config('app.name')))</title>
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:resources/views/frontend/layouts/app.blade.php:12:    <title>@yield('title', setting('site_name', config('app.name')))</title>
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:resources/views/frontend/layouts/app.blade.php:13:    <meta name="description" content="@yield('meta_description', setting('text_on_footer', 'Shop based on Laravel'))">
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:resources/views/frontend/layouts/app.blade.php:22:    <meta name="apple-mobile-web-app-title" content="{{ setting('site_name', config('app.name')) }}">
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:resources/views/frontend/layouts/app.blade.php:24:    @vite(['resources/css/app.css', 'resources/js/app.js'])
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:resources/views/frontend/layouts/app.blade.php:31:            {{ setting('site_name', config('app.name')) }}
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:resources/views/frontend/layouts/app.blade.php:53:                   data-cart-count>{{ app(App\Services\CartService::class)->count() }}</span>
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:resources/views/frontend/layouts/app.blade.php:102:            <p>{{ setting('text_on_footer') }}</p>
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:resources/views/frontend/layouts/app.blade.php:103:            <p class="mt-3 text-slate-400">© {{ date('Y') }} {{ setting('site_name', config('app.name')) }}. All Rights Reserved.</p>
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:resources/views/frontend/layouts/app.blade.php:115:            <p>{{ setting('address') }}</p>
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:resources/views/frontend/layouts/app.blade.php:116:            @if (setting('email'))
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:resources/views/frontend/layouts/app.blade.php:117:                <p><a class="hover:underline" href="mailto:{{ setting('email') }}">{{ setting('email') }}</a></p>
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:resources/views/frontend/layouts/app.blade.php:120:                @if (setting('tel_1'))<a class="hover:underline" href="tel:{{ setting('tel_1') }}">{{ setting('tel_1') }}</a>@endif
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:resources/views/frontend/layouts/app.blade.php:121:                @if (setting('tel_2')) or <a class="hover:underline" href="tel:{{ setting('tel_2') }}">{{ setting('tel_2') }}</a>@endif
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:resources/views/frontend/partials/product-card.blade.php:4:            <img src="{{ asset('uploads/products/medium/'.$product->photo) }}"
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:resources/views/frontend/partials/product-card.blade.php:5:                 alt="{{ $product->title }}" loading="lazy"
+[exit=0]
+
+[laravel-database-optimization] Repeated product reads, grouped counts, query-path indexes
+git grep -n -E 'findOrFail|descendantIds|groupBy|whereNotIn|index\(|constrained\(' 3e0c1ea81fb2b2cd7945dc10bc3f146dca282464 -- app/Http/Controllers/Admin/OrderController.php app/Http/Controllers/Frontend/Shop/CategoryController.php database/migrations
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:app/Http/Controllers/Admin/OrderController.php:14:    public function index()
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:app/Http/Controllers/Admin/OrderController.php:82:                $product = Product::findOrFail($line['product_id']);
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:app/Http/Controllers/Admin/OrderController.php:152:                $product = Product::findOrFail($line['product_id']);
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:app/Http/Controllers/Frontend/Shop/CategoryController.php:23:            ->whereIn('cat_id', $category->descendantIds());
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:app/Http/Controllers/Frontend/Shop/CategoryController.php:39:            ->whereIn('cat_id', $category->descendantIds())
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:app/Http/Controllers/Frontend/Shop/CategoryController.php:41:            ->groupBy('brand_id')
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:app/Http/Controllers/Frontend/Shop/CategoryController.php:48:                ->whereIn('cat_id', $category->descendantIds())
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:app/Http/Controllers/Frontend/Shop/CategoryController.php:53:                ->whereIn('cat_id', $category->descendantIds())
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:app/Http/Controllers/Frontend/Shop/CategoryController.php:54:                ->whereNotIn('id', $coveredIds)
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:app/Http/Controllers/Frontend/Shop/CategoryController.php:56:                ->groupBy('brand_id')
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:app/Http/Controllers/Frontend/Shop/CategoryController.php:72:            ->groupBy('cat_id')
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:database/migrations/0001_01_01_000000_create_users_table.php:32:            $table->foreignId('user_id')->nullable()->index();
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:database/migrations/0001_01_01_000000_create_users_table.php:36:            $table->integer('last_activity')->index();
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:database/migrations/0001_01_01_000001_create_cache_table.php:17:            $table->bigInteger('expiration')->index();
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:database/migrations/0001_01_01_000001_create_cache_table.php:23:            $table->bigInteger('expiration')->index();
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:database/migrations/0001_01_01_000002_create_jobs_table.php:16:            $table->string('queue')->index();
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:database/migrations/0001_01_01_000002_create_jobs_table.php:46:            $table->index(['connection', 'queue', 'failed_at']);
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:database/migrations/2026_06_11_000001_create_shop_tables.php:14:                ->constrained('shop_categories')->restrictOnDelete();
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:database/migrations/2026_06_11_000001_create_shop_tables.php:28:                ->constrained('shop_categories')->restrictOnDelete();
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:database/migrations/2026_06_11_000001_create_shop_tables.php:40:            $table->index('slug');
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:database/migrations/2026_06_11_000001_create_shop_tables.php:41:            $table->index('status');
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:database/migrations/2026_06_11_000001_create_shop_tables.php:42:            $table->index('cat_id');
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:database/migrations/2026_06_11_000001_create_shop_tables.php:72:                ->constrained('shop_orders')->cascadeOnDelete();
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:database/migrations/2026_06_11_000001_create_shop_tables.php:74:                ->constrained('shop_products')->nullOnDelete();
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:database/migrations/2026_06_12_000001_create_shop_brands_table.php:25:                ->constrained('shop_brands')->nullOnDelete();
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:database/migrations/2026_06_12_000006_add_user_id_to_shop_orders_table.php:12:            $table->foreignId('user_id')->nullable()->after('id')->constrained()->nullOnDelete();
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:database/migrations/2026_06_12_000006_create_news_table.php:22:            $table->index('slug');
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:database/migrations/2026_06_12_000006_create_news_table.php:23:            $table->index('status');
+[exit=0]
+
+[laravel-best-practices] Transactions, order totals, routes and validation conventions
+git grep -n -E 'DB::transaction|round\(|total\(|validated|lines\.\*\.product_id|orders\.' 3e0c1ea81fb2b2cd7945dc10bc3f146dca282464 -- routes/web.php app/Services/CartService.php app/Http/Controllers/Frontend/Shop/OrderController.php app/Http/Controllers/Admin/OrderController.php
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:app/Http/Controllers/Admin/OrderController.php:33:        return view('admin.orders.index', compact('orders'));
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:app/Http/Controllers/Admin/OrderController.php:40:        return view('admin.orders.show', compact('order'));
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:app/Http/Controllers/Admin/OrderController.php:47:        return view('admin.orders.create', compact('products'));
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:app/Http/Controllers/Admin/OrderController.php:52:        $validated = $request->validate([
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:app/Http/Controllers/Admin/OrderController.php:60:            'lines.*.product_id' => ['required', 'exists:shop_products,id'],
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:app/Http/Controllers/Admin/OrderController.php:67:        $order = DB::transaction(function () use ($validated, $rate) {
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:app/Http/Controllers/Admin/OrderController.php:69:                'name' => $validated['name'],
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:app/Http/Controllers/Admin/OrderController.php:70:                'email' => $validated['email'] ?? null,
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:app/Http/Controllers/Admin/OrderController.php:71:                'phone' => $validated['phone'],
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:app/Http/Controllers/Admin/OrderController.php:72:                'comment' => $validated['comment'] ?? null,
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:app/Http/Controllers/Admin/OrderController.php:73:                'delivery_method' => $validated['delivery_method'] ?? null,
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:app/Http/Controllers/Admin/OrderController.php:74:                'payment_method' => $validated['payment_method'] ?? null,
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:app/Http/Controllers/Admin/OrderController.php:81:            foreach ($validated['lines'] as $line) {
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:app/Http/Controllers/Admin/OrderController.php:83:                $subtotal = round((float) $product->cost * $line['qty'] * $rate, 2);
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:app/Http/Controllers/Admin/OrderController.php:99:        return redirect()->route('admin.orders.show', $order)
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:app/Http/Controllers/Admin/OrderController.php:107:        return redirect()->route('admin.orders.index')
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:app/Http/Controllers/Admin/OrderController.php:116:        return view('admin.orders.edit', compact('order', 'products'));
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:app/Http/Controllers/Admin/OrderController.php:121:        $validated = $request->validate([
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:app/Http/Controllers/Admin/OrderController.php:130:            'lines.*.product_id' => ['required', 'exists:shop_products,id'],
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:app/Http/Controllers/Admin/OrderController.php:136:        DB::transaction(function () use ($validated, $order, $rate) {
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:app/Http/Controllers/Admin/OrderController.php:138:                'name' => $validated['name'],
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:app/Http/Controllers/Admin/OrderController.php:139:                'email' => $validated['email'] ?? null,
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:app/Http/Controllers/Admin/OrderController.php:140:                'phone' => $validated['phone'],
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:app/Http/Controllers/Admin/OrderController.php:141:                'comment' => $validated['comment'] ?? null,
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:app/Http/Controllers/Admin/OrderController.php:142:                'status' => $validated['status'],
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:app/Http/Controllers/Admin/OrderController.php:143:                'delivery_method' => $validated['delivery_method'] ?? null,
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:app/Http/Controllers/Admin/OrderController.php:144:                'payment_method' => $validated['payment_method'] ?? null,
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:app/Http/Controllers/Admin/OrderController.php:151:            foreach ($validated['lines'] as $line) {
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:app/Http/Controllers/Admin/OrderController.php:153:                $subtotal = round((float) $product->cost * $line['qty'] * $rate, 2);
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:app/Http/Controllers/Admin/OrderController.php:167:        return redirect()->route('admin.orders.show', $order)
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:app/Http/Controllers/Admin/OrderController.php:173:        $validated = $request->validate([
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:app/Http/Controllers/Admin/OrderController.php:177:        $order->update(['status' => $validated['status']]);
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:app/Http/Controllers/Frontend/Shop/OrderController.php:35:        $order = DB::transaction(function () use ($request, $items, $rate) {
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:app/Http/Controllers/Frontend/Shop/OrderController.php:36:            $validated = $request->validated();
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:app/Http/Controllers/Frontend/Shop/OrderController.php:40:            } elseif (! empty($validated['email'])) {
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:app/Http/Controllers/Frontend/Shop/OrderController.php:42:                    ['email' => $validated['email']],
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:app/Http/Controllers/Frontend/Shop/OrderController.php:43:                    ['name' => $validated['name'], 'password' => Hash::make(Str::random(32))]
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:app/Http/Controllers/Frontend/Shop/OrderController.php:51:                ...$validated,
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:app/Http/Controllers/Frontend/Shop/OrderController.php:55:                'total' => round($items->sum(
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:app/Http/Controllers/Frontend/Shop/OrderController.php:78:        return redirect()->route('orders.success');
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:app/Services/CartService.php:71:                'sum' => round((float) $product->cost * $cart[$product->id] * $rate, 2),
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:app/Services/CartService.php:79:    public function total(): float
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:app/Services/CartService.php:81:        return round($this->items()->sum('sum'), 2);
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:routes/web.php:42:    ->middleware('throttle:5,1')->name('orders.store');
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:routes/web.php:43:Route::get('order/success', [OrderController::class, 'success'])->name('orders.success');
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:routes/web.php:79:    Route::patch('orders/{order}/status', [AdminOrderController::class, 'updateStatus'])->name('orders.updateStatus');
+[exit=0]
+
+[laravel-testing] Pest configuration, isolation and assertions
+git grep -n -E 'pestphp|RefreshDatabase|DB_DATABASE|assertSessionHasErrors|assertRedirect' 3e0c1ea81fb2b2cd7945dc10bc3f146dca282464 -- composer.json phpunit.xml tests/Pest.php tests/Feature/Admin/OrdersTest.php
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:composer.json:25:        "pestphp/pest": "^4.7",
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:composer.json:26:        "pestphp/pest-plugin-laravel": "^4.1"
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:composer.json:89:            "pestphp/pest-plugin": true,
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:phpunit.xml:27:        <env name="DB_DATABASE" value=":memory:"/>
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:tests/Feature/Admin/OrdersTest.php:6:use Illuminate\Foundation\Testing\RefreshDatabase;
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:tests/Feature/Admin/OrdersTest.php:8:uses(RefreshDatabase::class);
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:tests/Feature/Admin/OrdersTest.php:14:        ->assertRedirect(route('login'));
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:tests/Feature/Admin/OrdersTest.php:21:        ->assertRedirect(route('login'));
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:tests/Pest.php:3:use Illuminate\Foundation\Testing\RefreshDatabase;
+3e0c1ea81fb2b2cd7945dc10bc3f146dca282464:tests/Pest.php:13:    ->use(RefreshDatabase::class)
+[exit=0]

@@ -1,0 +1,24 @@
+2026-12-12T17:23:10.2643551+02:00
+php artisan migrate --no-ansi
+
+ INFO Preparing database. 
+
+ Creating migration table .. 10.57ms DONE
+
+ INFO Running migrations. 
+
+ 0001_01_01_000000_create_users_table .. 26.20ms DONE
+ 0001_01_01_000001_create_cache_table .. 16.86ms DONE
+ 0001_01_01_000002_create_jobs_table .. 26.07ms DONE
+ 2026_06_11_000001_create_shop_tables .. 55.90ms DONE
+ 2026_06_11_000002_add_is_admin_to_users_table .. 4.61ms DONE
+ 2026_06_12_000001_create_shop_brands_table .. 50.95ms DONE
+ 2026_06_12_000002_add_show_in_menu_to_pages_table .. 4.57ms DONE
+ 2026_06_12_000003_add_show_in_footer_to_pages_table .. 4.19ms DONE
+ 2026_06_12_000004_add_status_to_shop_orders_table .. 4.22ms DONE
+ 2026_06_12_000005_add_delivery_payment_to_shop_orders_table .. 11.90ms DONE
+ 2026_06_12_000006_add_user_id_to_shop_orders_table .. 25.16ms DONE
+ 2026_06_12_000006_create_news_table .. 18.87ms DONE
+ 2026_06_12_000007_add_dashboard_notepad_to_users_table .. 4.71ms DONE
+
+[exit=0]

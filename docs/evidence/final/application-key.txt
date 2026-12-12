@@ -1,0 +1,6 @@
+2026-12-12T17:23:09.8605728+02:00
+php artisan key:generate --no-ansi
+
+ INFO Application key set successfully. 
+
+[exit=0]

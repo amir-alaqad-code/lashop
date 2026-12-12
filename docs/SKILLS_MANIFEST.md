@@ -1,24 +1,21 @@
-# سجل مهارات التدقيق
+# مهارات التدقيق
 
-استُخدم Codex مع خمس مهارات محلية بالإصدار `1.0.0`. كل مجلد يحتوي `SKILL.md` حقيقيًا بترويسة اكتشاف وإجراء تنفيذي. المسار `.agents/skills/` هو مسار Codex على مستوى المستودع، و`.agents/audit/collect.php` هو منفّذ المراحل المشتركة. تُقرأ الإرشادات أولًا ثم يُنفّذ الأمر المبيّن في الجدول من جذر المشروع. [مسار المهارات في توثيق Codex](https://developers.openai.com/api/reference/cli).
+يحتوي المشروع على خمس مهارات جاهزة مثبّتة ضمن `.agents/skills/`. نُقلت ملفاتها من نسخ Git المثبّتة أدناه، مع ترخيص المصدر وقواعده التابعة. تمت مراجعة ملفات `SKILL.md` قبل تطبيقها. نسخ الملفات هو التثبيت على مستوى المشروع. لم يحتج ذلك إلى تشغيل أداة تثبيت أو سكربت من هذه المستودعات.
 
-بحثت عن مهارات جاهزة وراجعت مصادرها. نصوص Laravel Boost تطلب مراجعة تطبيقية، ومهارات me-shaon للأداء والفهارس تتضمن تحليلًا وتوصيات مباشرة. استُخدمت قواعدها مرجعًا، وكتبت نسخًا تنفيذية محلية محدودة لأن الفحص الأولي في التكليف يقتصر على نواتج الأدوات. مهارة الأداء الخارجية تركز على المتصفح، بينما القياس في هذا التكليف على الاستعلامات في التطبيق. المهارات الخمس المحلية هي التي نفّذت الفحص.
-
-| مهارة Codex | الأمر | المصدر المرجعي وما طُبّق |
+| المجال | اسم المهارة ومصدرها | تطبيقها على Lashop |
 | --- | --- | --- |
-| [laravel-security-audit](../.agents/skills/laravel-security-audit/SKILL.md) | `php .agents/audit/collect.php security` | Laravel Boost، قواعد أمان Laravel. حصر middleware، SQL، Blade، CSRF، التفويض والتعبئة الجماعية. [النص المثبّت](https://github.com/laravel/boost/blob/1caa4f209ed16a0d0cee120813db9f9af078c522/.ai/laravel/skill/laravel-best-practices/rules/security.blade.php) |
-| [laravel-performance-audit](../.agents/skills/laravel-performance-audit/SKILL.md) | `php .agents/audit/collect.php performance` | Laravel Boost، قواعد الكاش، و`frontend-performance-review` من me-shaon بالإصدار `0.1.0`. حصر الكاش والتحميل والأصول. [قواعد الكاش](https://github.com/laravel/boost/blob/1caa4f209ed16a0d0cee120813db9f9af078c522/.ai/laravel/skill/laravel-best-practices/rules/caching.md) · [المهارة الخارجية](https://github.com/me-shaon/agent-skills/blob/1050eba66de1eb9fc136d3ba19323d163e3a4ffc/skills/frontend-performance-review/SKILL.md) |
-| [laravel-database-audit](../.agents/skills/laravel-database-audit/SKILL.md) | `php .agents/audit/collect.php database` | Laravel Boost، أداء قاعدة البيانات، و`migration-index-reviewer` من me-shaon بالإصدار `0.1.1`. حصر التحميل والعلاقات ومواقع الفهارس. [قواعد الاستعلامات](https://github.com/laravel/boost/blob/1caa4f209ed16a0d0cee120813db9f9af078c522/.ai/laravel/skill/laravel-best-practices/rules/db-performance.md) · [المهارة الخارجية](https://github.com/me-shaon/agent-skills/blob/1050eba66de1eb9fc136d3ba19323d163e3a4ffc/skills/migration-index-reviewer/SKILL.md) |
-| [laravel-architecture-audit](../.agents/skills/laravel-architecture-audit/SKILL.md) | `php .agents/audit/collect.php architecture` | Laravel Boost، `laravel-best-practices`. قواعد المسارات والمعاملات والتعامل مع الأخطاء. [النص المثبّت](https://github.com/laravel/boost/blob/1caa4f209ed16a0d0cee120813db9f9af078c522/.ai/laravel/skill/laravel-best-practices/SKILL.md) |
-| [laravel-testing-audit](../.agents/skills/laravel-testing-audit/SKILL.md) | `php .agents/audit/collect.php testing` | Laravel Boost، `testing-best-practices`. تشغيل Pest ومسح assertions وإعدادات SQLite. [النص المثبّت](https://github.com/laravel/boost/blob/1caa4f209ed16a0d0cee120813db9f9af078c522/.ai/laravel/skill/testing-best-practices/SKILL.blade.php) |
+| الأمان | [laravel-owasp-security](https://github.com/AsyrafHussin/agent-skills/tree/6c9bfb8899adc4c00dd9fc37fcd7952079a944ee/skills/laravel-owasp-security) | تتبع حدود الإدارة ووسائط المصادقة وCSRF، ثم مراجعة ربط SQL والتعبئة الجماعية وفحص الاعتماديات. قواعد React وInertia خارج نطاق تطبيق Blade. |
+| الأداء | [frontend-performance-review](https://github.com/me-shaon/agent-skills/tree/1050eba66de1eb9fc136d3ba19323d163e3a4ffc/skills/frontend-performance-review) | مراجعة مسار Blade وVite والصور، والتحقق من بناء الأصول وعرض المتجر والسلة والفلتر في المتصفح. |
+| قاعدة البيانات | [laravel-database-optimization](https://github.com/AsyrafHussin/agent-skills/tree/6c9bfb8899adc4c00dd9fc37fcd7952079a944ee/skills/laravel-database-optimization) | مقارنة مواضع جلب النماذج داخل الحلقة واستعلامات العد وفق عدادات اختبارات SQLite. |
+| مراجعة الكود | [laravel-best-practices](https://github.com/laravel/boost/tree/1caa4f209ed16a0d0cee120813db9f9af078c522/.ai/laravel/skill/laravel-best-practices) | مراجعة المسارات والتحقق والمعاملات، وإبقاء التغييرات في حدود Controllers وCartService الموجودين. |
+| الاختبار | [laravel-testing](https://github.com/AsyrafHussin/agent-skills/tree/6c9bfb8899adc4c00dd9fc37fcd7952079a944ee/skills/laravel-testing) | تطبيق قواعد Pest واختبار redirect والتحقق من حالة SQLite قبل وبعد رفض بند الطلب. |
 
-## مراجعة المحتوى والأذونات
+تعرض [بصمات التثبيت](evidence/final/upstream-skills-install.txt) الأسماء والالتزامات وبصمة كل `SKILL.md`. تعرض [إعادة قراءة خط الأساس](evidence/final/upstream-skills-baseline-replay.txt) مخرجات قواعد المهارات الجاهزة على الالتزام الأصلي، دون تعديل شجرته. ولا تستبدل تلك الجولة [المخرجات الأصلية](evidence/initial/) التي سجلت قبل الإصلاحات.
 
-- قُرئت ملفات `SKILL.md` المحلية الخمسة كاملة وملف [collect.php](../.agents/audit/collect.php) قبل التنفيذ، وشُغّل فحص صياغته `php -l`. روجع أيضًا النص الكامل لمهارات Laravel Boost المشار إليها، وقواعد الأمن والكاش وأداء قواعد البيانات والبنية والمسارات والأخطاء والاختبارات المعنية. روجعت المهارتان الخارجيتان في الجدول، إضافة إلى `api-hardening-patterns` الذي يركز على API.
-- تم تثبيت الإشارات إلى مصادر التعلم عند Git SHA محدد. أوامر التثبيت وsmoke tests الخاصة بالمجموعات الخارجية بقيت خارج إجراء الفحص. المنفّذ المحلي يستدعي `rg` و`git` و`php artisan` بقوائم وسائط ثابتة.
-- كل المهارات تحتاج قراءة ملفات المشروع وصلاحية تشغيل PHP وripgrep، وتستفيد من Git عند وجود `.git`. تتطلب مهارتا الأمن والاختبارات اعتماديات Composer. Artisan قد ينشئ ذاكرة مؤقتة محلية متجاهلة من Git، وتستخدم مجموعة Pest قاعدة SQLite مؤقتة في الذاكرة. يحفظ المشغّل المخرجات في `docs/evidence/`. الإجراء يعمل محليًا بلا بيانات اعتماد أو اتصال خارجي. فحص تنبيهات Composer خطوة يدوية منفصلة.
-- سجّل المُجمّع أمر الأداة ونسختها والوقت والنطاق وأرقام الأسطر. يُعاد الملف إلى سياق المراجعة فقط بعد اكتمال التقاط الإشارات الخام. [مخرجات الفحص الأولي](evidence/initial/).
+## تشغيل الفحص من جديد
 
-## القيود
+افتح جذر المشروع في Codex لاستدعاء المهارات المدرجة بالاسم. يحوي المشروع أيضًا المهارات الإجرائية المحلية التي استخدمت في الجولة الأولى، مع جامع ثابت يُشغّل من جذر التطبيق. شغّل `php .agents/audit/collect.php <area>` بدل `<area>` بأحد الأسماء `security` أو `performance` أو `database` أو `architecture` أو `testing`. يحتاج الجامع إلى PHP وripgrep، ويشغّل أوامر Laravel المحلية حين تكون الاعتماديات مثبّتة. تحفظ [إشارات الفحص الأولي](INITIAL_FINDINGS.md) الربط بين المقاطع الملتقطة والتحقق المستقل.
 
-المطابقة النصية ترصد الأنماط وتحتاج تتبع السياق. تغطية الأنماط تشمل مسارات PHP وBlade المحددة، وإعدادات XML في مجموعة الاختبارات. لا يوفر هذا المُجمّع تحليلًا كاملًا لتدفق البيانات أو نتائج Lighthouse أو نسبة تغطية أسطر.
+## نطاق الفحص
+
+استُخدمت قواعد أمنية دفاعية وفحوص اعتماديات ومسارات واختبارات محلية ببيانات تجريبية. بقيت إعدادات استضافة عامة وسياسات التشغيل خارج مستودع التطبيق. جرى استخدام القواعد التابعة بوصفها إرشادات، واقتصر التنفيذ على الأدوات المحلية المذكورة في الأدلة.

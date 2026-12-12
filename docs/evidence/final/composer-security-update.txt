@@ -1,0 +1,24 @@
+Loading composer repositories with package information
+Updating dependencies
+Lock file operations: 3 installs, 14 updates, 1 removal
+  - Removing ralouphie/getallheaders (3.0.3)
+  - Upgrading guzzlehttp/guzzle (7.11.1 => 8.7.0)
+  - Upgrading guzzlehttp/promises (2.5.0 => 3.2.0)
+  - Upgrading guzzlehttp/psr7 (2.11.0 => 3.6.1)
+  - Upgrading laravel/framework (v13.15.0 => v13.46.0)
+  - Upgrading laravel/prompts (v0.3.18 => v0.3.29)
+  - Upgrading league/commonmark (2.8.2 => 2.10.12)
+  - Upgrading league/flysystem (3.34.0 => 3.36.0)
+  - Upgrading nesbot/carbon (3.11.4 => 3.15.2)
+  - Upgrading symfony/http-foundation (v8.1.0 => v8.2.1)
+  - Upgrading symfony/http-kernel (v8.1.0 => v8.1.14)
+  - Upgrading symfony/mailer (v8.1.0 => v8.1.14)
+  - Upgrading symfony/mime (v8.1.0 => v8.2.1)
+  - Locking symfony/polyfill-deepclone (v1.44.1)
+  - Locking symfony/polyfill-php82 (v1.43.0)
+  - Locking symfony/polyfill-time (v1.42.0)
+  - Upgrading symfony/routing (v8.1.0 => v8.1.14)
+  - Upgrading symfony/yaml (v8.1.0 => v8.1.14)
+Writing lock file
+Found 1 security vulnerability advisory affecting 1 package.
+Run "composer audit" for a full list of advisories.

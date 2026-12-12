@@ -1,0 +1,9 @@
+2026-12-12T17:32:03.1793435+02:00
+GET requests to 127.0.0.1:8195 with the final Composer and npm lockfiles.
+path,status,body_bytes
+/,200,28808
+/up,200,1872
+/electronics?brand%5B%5D=2,200,35391
+/cart,200,24057
+/login,200,2898
+/admin,302,354

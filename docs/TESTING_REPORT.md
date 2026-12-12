@@ -7,9 +7,11 @@
 | مجموعة المشروع الأصلية قبل التعديلات | 176 | 0 | 452 |
 | اختبارات F01–F05 على المصدر الأصلي | 0 | 5 | 29 |
 | اختبارات F01–F05 بعد الإصلاح | 5 | 0 | 29 |
-| المجموعة العامة بعد الإصلاح | 181 | 0 | 481 |
+| المجموعة العامة قبل معالجة حالة F05 الإضافية | 181 | 0 | 481 |
+| المجموعة بعد معالجة F05 وعلى القفل الأصلي | 182 | 0 | 493 |
+| المجموعة النهائية بعد تثبيت القفل الجديد في مجلد مستقل | 182 | 0 | 493 |
 
-[خط الأساس](evidence/baseline/original-tests.txt) · [قبل الإصلاح](evidence/verify/before-1.txt) · [بعد الإصلاح](evidence/verify/after-1.txt) · [اختبارات الرجوع](../tests/Feature/AssignmentAuditTest.php) · [المجموعة النهائية](evidence/after/general-tests.txt).
+[خط الأساس](evidence/baseline/original-tests.txt) · [قبل الإصلاح](evidence/verify/before-1.txt) · [بعد الإصلاح](evidence/verify/after-1.txt) · [اختبارات الرجوع](../tests/Feature/AssignmentAuditTest.php) · [المجموعة النهائية](evidence/final/qa-final.txt) · [فحص Pint](evidence/final/pint-final.txt).
 
 `php artisan test tests/Feature/AssignmentAuditTest.php --no-ansi` هو مدخل الاختبارات الجديدة. على مضيف Codex، كانت استدعاءات `is_readable()` و`is_writable()` تعطي نتيجة سالبة في بعض مسارات مساحة العمل، رغم إمكان قراءة وكتابة الملفات فعليًا. استخدم التنفيذ متغيرات Laravel لمسارات caches المؤقتة و`--bootstrap` لملف مؤقت يستدعي `vendor/autoload.php` الأصلي. استُخدمت الإعدادات نفسها قبل التغيير وبعده. يظهر الأمر في الدليل مع اسم المجلد المؤقت مختصرًا. [محاولة PHPUnit الأولى](evidence/baseline/phpunit-sandbox-attempt.txt).
 
@@ -17,8 +19,8 @@
 
 ## القيود
 
-لم تُقَس نسبة التغطية، ولم تُشغّل اختبارات متصفح أو SMTP خارجي أو منصة Linux/macOS. بوابة المقارنة هي مسارات Laravel والـassertions الحالية.
+لم تُقَس نسبة تغطية الأسطر، ويقتصر تحقق المتصفح على سيناريو المعاينة المحلي الموثق. بقي تشغيل Linux/macOS وSMTP خارجي خارج الجولة. [المعاينة واللقطات](PREVIEW.md).
 
-أقلع خادم التطوير، وبقي تحقق عميل HTTP المنفصل محدودًا ببيئة المضيف. تحققت اختبارات Laravel من الطلبات داخل التطبيق. [محاولة HTTP من المضيف](evidence/baseline/http-client-sandbox-attempt.txt).
+تعذّر وصول عميل HTTP في المحاولة الأولى. أمكن التحقق لاحقًا من المسارات المحلية بالمتصفح وعميل HTTP. [محاولة الخط الأساس](evidence/baseline/http-client-sandbox-attempt.txt) · [نتائج المعاينة](evidence/final/preview-http.txt).
 
 استُبدلت المسارات المحلية المطلقة في بعض المخرجات بعلامات مثل `<workspace>` دون تغيير نتائج الاختبارات.

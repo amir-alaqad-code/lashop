@@ -1,0 +1,26 @@
+2026-12-12T17:20:33.1425469+02:00
+Loopback PHP 8.4.28, identical application and pinned original Laravel 13.15.0 except F04 controller version.
+SQLite copies from the same preview dataset (65 products, 20 categories, 8 brands). APP_ENV=production APP_DEBUG=false, session/cache=array, CLI opcache off.
+GET /electronics?brand[0]=2; 5 warm-ups and 10 timed requests per side, alternating request order.
+time_total is curl wall time. PHP peak bytes from memory_get_peak_usage(false), including bootstrap.
+side,trial,seconds,php_peak_bytes
+before,1,0.208141,24798872
+before,2,0.226783,24798872
+before,3,0.210999,24798872
+before,4,0.206803,24798872
+before,5,0.199550,24798872
+before,6,0.209661,24798872
+before,7,0.200959,24798872
+before,8,0.199291,24798872
+before,9,0.199098,24798864
+before,10,0.208213,24798872
+after,1,0.196325,24793040
+after,2,0.198917,24793040
+after,3,0.217904,24793040
+after,4,0.196002,24793040
+after,5,0.203508,24793040
+after,6,0.199434,24793040
+after,7,0.190980,24793040
+after,8,0.193914,24793040
+after,9,0.201852,24793040
+after,10,0.196292,24793040

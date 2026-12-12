@@ -1,0 +1,282 @@
+2026-12-12T17:23:19.6904445+02:00
+php .agents/audit/collect.php database
+collector=1.0.0 mode=database UTC=2026-12-12T15:23:19+00:00 PHP=8.4.28
+$ ["rg","--version"]
+ripgrep 15.2.0
+
+features:+pcre2
+simd(compile):+SSE2,-SSSE3,-AVX2
+simd(runtime):+SSE2,+SSSE3,+AVX2
+
+PCRE2 10.48 is available (JIT is available)
+[exit=0]
+
+[D01] Relationship declarations and preloads (triage signal)
+$ ["rg","--no-config","--color","never","--sort","path","--path-separator","/","--line-number","--with-filename","--glob","*.php","--glob","*.xml","--","(belongsTo|belongsToMany|hasOne|hasMany|with|withCount|load|loadMissing)\\(","app"]
+app/Http/Controllers/Admin/BrandController.php:18:        $query = Brand::withCount('products')->orderBy('title');
+app/Http/Controllers/Admin/BrandController.php:47:            ->with('success', 'Brand created.');
+app/Http/Controllers/Admin/BrandController.php:71:            ->with('success', 'Brand updated.');
+app/Http/Controllers/Admin/BrandController.php:77:            return back()->with('error', 'Cannot delete: brand has products');
+app/Http/Controllers/Admin/BrandController.php:87:            ->with('success', 'Brand deleted.');
+app/Http/Controllers/Admin/CategoryController.php:49:            ->with('success', 'Category created.');
+app/Http/Controllers/Admin/CategoryController.php:77:            ->with('success', 'Category updated.');
+app/Http/Controllers/Admin/CategoryController.php:83:            return back()->with('error', 'Cannot delete: has child categories');
+app/Http/Controllers/Admin/CategoryController.php:87:            return back()->with('error', 'Cannot delete: has products');
+app/Http/Controllers/Admin/CategoryController.php:97:            ->with('success', 'Category deleted.');
+app/Http/Controllers/Admin/NewsController.php:33:            ->with('success', 'News created.');
+app/Http/Controllers/Admin/NewsController.php:46:            ->with('success', 'News updated.');
+app/Http/Controllers/Admin/NewsController.php:54:            ->with('success', 'News deleted.');
+app/Http/Controllers/Admin/OrderController.php:38:        $order->load('items');
+app/Http/Controllers/Admin/OrderController.php:85:            ->with('success', 'Order #'.$order->id.' created.');
+app/Http/Controllers/Admin/OrderController.php:93:            ->with('success', 'Order #'.$order->id.' deleted.');
+app/Http/Controllers/Admin/OrderController.php:98:        $order->load('items');
+app/Http/Controllers/Admin/OrderController.php:138:            ->with('success', 'Order #'.$order->id.' updated.');
+app/Http/Controllers/Admin/OrderController.php:173:        return back()->with('success', 'Order status updated.');
+app/Http/Controllers/Admin/PageController.php:45:            ->with('success', 'Page created.');
+app/Http/Controllers/Admin/PageController.php:70:            ->with('success', 'Page updated.');
+app/Http/Controllers/Admin/PageController.php:78:            ->with('success', 'Page deleted.');
+app/Http/Controllers/Admin/ProductController.php:17:        $query = Product::with('category', 'brand')
+app/Http/Controllers/Admin/ProductController.php:59:            ->with('success', 'Product created.');
+app/Http/Controllers/Admin/ProductController.php:86:            ->with('success', 'Product updated.');
+app/Http/Controllers/Admin/ProductController.php:98:            ->with('success', 'Product deleted.');
+app/Http/Controllers/Admin/SettingController.php:122:            ->with('success', 'Settings updated.');
+app/Http/Controllers/Admin/SettingController.php:139:            ->with('success', 'Setting updated.');
+app/Http/Controllers/Admin/SettingController.php:165:            ->with('success', 'Profile updated.');
+app/Http/Controllers/Admin/UserController.php:12:        $query = User::withCount('orders')->orderByDesc('id');
+app/Http/Controllers/Auth/ForgotPasswordController.php:29:            ? back()->with('status', __($status))
+app/Http/Controllers/Auth/ResetPasswordController.php:45:            ? redirect()->route('login')->with('status', __($status))
+app/Http/Controllers/Frontend/BrandController.php:14:        $brands = Brand::orderBy('title')->withCount('products')->get();
+app/Http/Controllers/Frontend/BrandController.php:21:        $brand = Brand::where('slug', $slug)->withCount('products')->firstOrFail();
+app/Http/Controllers/Frontend/Shop/ProductController.php:15:            ->with('category')
+app/Models/Shop/Brand.php:26:        return $this->hasMany(Product::class, 'brand_id');
+app/Models/Shop/Category.php:40:        return $this->belongsTo(self::class, 'parent_id');
+app/Models/Shop/Category.php:45:        return $this->hasMany(self::class, 'parent_id');
+app/Models/Shop/Category.php:50:        return $this->hasMany(Product::class, 'cat_id');
+app/Models/Shop/Order.php:34:        return $this->belongsTo(User::class);
+app/Models/Shop/Order.php:39:        return $this->hasMany(OrderItem::class, 'order_id');
+app/Models/Shop/OrderItem.php:38:        return $this->belongsTo(Order::class, 'order_id');
+app/Models/Shop/OrderItem.php:43:        return $this->belongsTo(Product::class, 'product_id');
+app/Models/Shop/Product.php:46:        return $this->belongsTo(Category::class, 'cat_id');
+app/Models/Shop/Product.php:51:        return $this->belongsTo(Brand::class, 'brand_id');
+app/Models/User.php:29:        return $this->hasMany(Order::class);
+app/Providers/AppServiceProvider.php:29:            $view->with('footerPages', Page::all_cached()->filter(fn ($p) => $p->show_in_footer)->values());
+[exit=0]
+
+[D02] Iterated data and relationship access (triage signal)
+$ ["rg","--no-config","--color","never","--sort","path","--path-separator","/","--line-number","--with-filename","--glob","*.php","--glob","*.xml","--","foreach|->(first|find|count|exists|get)\\(|\\$\\w+->\\w+(\\?->|->)","resources/views","app/Services","app/Http/Controllers"]
+resources/views/admin/categories/_tree-row.blade.php:30:        @php $hasChildren = $category->children->isNotEmpty(); @endphp
+resources/views/admin/categories/_tree-row.blade.php:52:@foreach($category->children as $child)
+resources/views/admin/categories/_tree-row.blade.php:54:@endforeach
+resources/views/admin/categories/create.blade.php:18:                    @foreach($parentOptions as $id => $label)
+resources/views/admin/categories/create.blade.php:20:                    @endforeach
+resources/views/admin/categories/edit.blade.php:19:                    @foreach($parentOptions as $id => $label)
+resources/views/admin/categories/edit.blade.php:21:                    @endforeach
+resources/views/admin/layouts/app.blade.php:20:            'users' => \App\Models\User::where('is_admin', false)->count(),
+resources/views/admin/news/index.blade.php:56:                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ $item->created_at->format('Y-m-d') }}</td>
+resources/views/admin/orders/create.blade.php:73:                        @foreach($products as $product)
+resources/views/admin/orders/create.blade.php:77:                        @endforeach
+resources/views/admin/orders/edit.blade.php:56:                        @foreach($orderStatuses as $status)
+resources/views/admin/orders/edit.blade.php:58:                        @endforeach
+resources/views/admin/orders/edit.blade.php:67:                        @foreach($deliveryMethods as $method)
+resources/views/admin/orders/edit.blade.php:69:                        @endforeach
+resources/views/admin/orders/edit.blade.php:79:                        @foreach($paymentMethods as $method)
+resources/views/admin/orders/edit.blade.php:81:                        @endforeach
+resources/views/admin/orders/edit.blade.php:114:                            @foreach($products as $product)
+resources/views/admin/orders/edit.blade.php:119:                            @endforeach
+resources/views/admin/orders/edit.blade.php:134:                            @foreach($products as $product)
+resources/views/admin/orders/edit.blade.php:138:                            @endforeach
+resources/views/admin/orders/index.blade.php:27:            @foreach($orderStatuses as $status)
+resources/views/admin/orders/index.blade.php:29:            @endforeach
+resources/views/admin/orders/index.blade.php:69:                                    @foreach($orderStatuses as $status)
+resources/views/admin/orders/index.blade.php:71:                                    @endforeach
+resources/views/admin/orders/index.blade.php:75:                        <td class="px-4 py-3 text-sm text-gray-500">{{ $order->created_at->format('Y-m-d H:i') }}</td>
+resources/views/admin/orders/show.blade.php:64:                <dd class="mt-1 text-sm text-gray-900">{{ $order->created_at->format('Y-m-d H:i') }}</dd>
+resources/views/admin/orders/show.blade.php:78:                            @foreach($orderStatuses as $status)
+resources/views/admin/orders/show.blade.php:80:                            @endforeach
+resources/views/admin/products/create.blade.php:18:                    @foreach($categories as $id => $title)
+resources/views/admin/products/create.blade.php:20:                    @endforeach
+resources/views/admin/products/create.blade.php:32:                    @foreach($brands as $id => $title)
+resources/views/admin/products/create.blade.php:34:                    @endforeach
+resources/views/admin/products/edit.blade.php:19:                    @foreach($categories as $id => $title)
+resources/views/admin/products/edit.blade.php:21:                    @endforeach
+resources/views/admin/products/edit.blade.php:33:                    @foreach($brands as $id => $title)
+resources/views/admin/products/edit.blade.php:35:                    @endforeach
+resources/views/admin/products/index.blade.php:35:            @foreach($brands as $id => $title)
+resources/views/admin/products/index.blade.php:37:            @endforeach
+resources/views/admin/products/index.blade.php:41:            @foreach($categories as $id => $title)
+resources/views/admin/products/index.blade.php:43:            @endforeach
+resources/views/admin/products/index.blade.php:79:                        <td class="px-4 py-3 text-sm text-gray-500">{{ $product->category?->title }}</td>
+resources/views/admin/products/index.blade.php:80:                        <td class="px-4 py-3 text-sm text-gray-500">{{ $product->brand?->title }}</td>
+resources/views/admin/settings/index.blade.php:17:            @foreach($groups as $key => $group)
+resources/views/admin/settings/index.blade.php:22:            @endforeach
+resources/views/admin/settings/index.blade.php:25:        @foreach($groups as $key => $group)
+resources/views/admin/settings/index.blade.php:31:                        @foreach($group['settings'] as $slug => $setting)
+resources/views/admin/settings/index.blade.php:46:                        @endforeach
+resources/views/admin/settings/index.blade.php:56:        @endforeach
+resources/views/admin/users/index.blade.php:39:                        <td class="px-6 py-4 text-gray-500">{{ $user->created_at->format('d M Y') }}</td>
+resources/views/auth/login.blade.php:19:                {{ $errors->first() }}
+resources/views/auth/password.blade.php:22:                {{ $errors->first() }}
+resources/views/auth/register.blade.php:19:                @foreach ($errors->all() as $error)
+resources/views/auth/register.blade.php:21:                @endforeach
+resources/views/auth/reset.blade.php:16:                @foreach ($errors->all() as $error)
+resources/views/auth/reset.blade.php:18:                @endforeach
+resources/views/components/breadcrumbs.blade.php:5:            @foreach ($items as $item)
+resources/views/components/breadcrumbs.blade.php:14:            @endforeach
+resources/views/components/menu.blade.php:2:    @foreach ($categories as $category)
+resources/views/components/menu.blade.php:10:                @if ($category->children->isNotEmpty())
+resources/views/components/menu.blade.php:16:            @if ($category->children->isNotEmpty())
+resources/views/components/menu.blade.php:18:                    @foreach ($category->children as $child)
+resources/views/components/menu.blade.php:28:                    @endforeach
+resources/views/components/menu.blade.php:32:    @endforeach
+resources/views/components/menu.blade.php:33:    @foreach ($pages as $page)
+resources/views/components/menu.blade.php:43:    @endforeach
+resources/views/frontend/home.blade.php:28:            @foreach($recentNews as $item)
+resources/views/frontend/home.blade.php:31:                    <p class="text-sm text-gray-500 mb-3">{{ $item->created_at->format('F j, Y') }}</p>
+resources/views/frontend/home.blade.php:34:            @endforeach
+resources/views/frontend/layouts/app.blade.php:53:                   data-cart-count>{{ app(App\Services\CartService::class)->count() }}</span>
+resources/views/frontend/layouts/app.blade.php:108:                @foreach (\App\Models\Shop\Category::tree() as $category)
+resources/views/frontend/layouts/app.blade.php:110:                @endforeach
+resources/views/frontend/layouts/app.blade.php:127:                @foreach ($footerPages as $page)
+resources/views/frontend/layouts/app.blade.php:129:                @endforeach
+resources/views/frontend/news/index.blade.php:12:            @foreach($news as $item)
+resources/views/frontend/news/index.blade.php:15:                    <p class="text-sm text-gray-500 mb-3">{{ $item->created_at->format('F j, Y') }}</p>
+resources/views/frontend/news/index.blade.php:18:            @endforeach
+resources/views/frontend/news/show.blade.php:26:        <p class="text-sm text-gray-500">{{ $news->created_at->format('F j, Y') }}</p>
+resources/views/frontend/partials/category-tree-item.blade.php:13:    @if (in_array($item->id, $ancestorIds) && $item->children->isNotEmpty())
+resources/views/frontend/partials/category-tree-item.blade.php:15:            @foreach ($item->children as $child)
+resources/views/frontend/partials/category-tree-item.blade.php:17:            @endforeach
+resources/views/frontend/partials/product-card.blade.php:13:            <a href="{{ $product->brand->url() }}" class="text-xs text-indigo-600 hover:underline">{{ $product->brand->title }}</a>
+resources/views/frontend/shop/cart.blade.php:10:            {{ $errors->first() }}
+resources/views/frontend/shop/cart.blade.php:58:                            @foreach($deliveryMethods as $method)
+resources/views/frontend/shop/cart.blade.php:65:                            @endforeach
+resources/views/frontend/shop/cart.blade.php:75:                            @foreach($paymentMethods as $method)
+resources/views/frontend/shop/cart.blade.php:82:                            @endforeach
+resources/views/frontend/shop/cart.blade.php:99:                    @foreach ($items as $item)
+resources/views/frontend/shop/cart.blade.php:123:                    @endforeach
+resources/views/frontend/shop/category.blade.php:23:                    @foreach ($categoryTree as $root)
+resources/views/frontend/shop/category.blade.php:25:                    @endforeach
+resources/views/frontend/shop/category.blade.php:33:                        @foreach ($brands as $brand)
+resources/views/frontend/shop/category.blade.php:41:                        @endforeach
+resources/views/frontend/shop/category.blade.php:57:                    @foreach (['cost' => 'price', 'title' => 'name'] as $field => $label)
+resources/views/frontend/shop/category.blade.php:64:                    @endforeach
+resources/views/frontend/shop/emails/order.blade.php:17:            @foreach ($items as $item)
+resources/views/frontend/shop/emails/order.blade.php:24:            @endforeach
+resources/views/frontend/shop/product.blade.php:13:    <x-breadcrumbs :items="$product->category->ancestorsAndSelf()->map(fn ($c) => [
+resources/views/frontend/shop/product.blade.php:32:                <a href="{{ $product->category->url() }}" class="hover:underline">{{ $product->category->title }}</a>
+resources/views/frontend/shop/product.blade.php:37:                    <a href="{{ $product->brand->url() }}" class="hover:underline">{{ $product->brand->title }}</a>
+resources/views/frontend/sitemap.blade.php:4:@foreach ($urls as $url)
+resources/views/frontend/sitemap.blade.php:9:@endforeach
+app/Services/CartService.php:67:            ->get()
+app/Services/ProductImageService.php:26:        foreach ($sizes as $size => [$w, $h]) {
+app/Services/ProductImageService.php:46:        foreach (array_keys($this->sizes()) as $size) {
+app/Http/Controllers/Admin/BrandController.php:24:        $brands = $query->get();
+app/Http/Controllers/Admin/BrandController.php:39:            $data['logo'] = $this->imageService->store($request->file('logo'), 'brands');
+app/Http/Controllers/Admin/BrandController.php:61:                $this->imageService->delete($brand->logo, 'brands');
+app/Http/Controllers/Admin/BrandController.php:63:            $data['logo'] = $this->imageService->store($request->file('logo'), 'brands');
+app/Http/Controllers/Admin/BrandController.php:76:        if ($brand->products()->exists()) {
+app/Http/Controllers/Admin/BrandController.php:81:            $this->imageService->delete($brand->logo, 'brands');
+app/Http/Controllers/Admin/CategoryController.php:41:            $data['logo'] = $this->imageService->store($request->file('logo'), 'categories');
+app/Http/Controllers/Admin/CategoryController.php:67:                $this->imageService->delete($category->logo, 'categories');
+app/Http/Controllers/Admin/CategoryController.php:69:            $data['logo'] = $this->imageService->store($request->file('logo'), 'categories');
+app/Http/Controllers/Admin/CategoryController.php:82:        if ($category->children()->exists()) {
+app/Http/Controllers/Admin/CategoryController.php:86:        if ($category->products()->exists()) {
+app/Http/Controllers/Admin/CategoryController.php:91:            $this->imageService->delete($category->logo, 'categories');
+app/Http/Controllers/Admin/CategoryController.php:106:            foreach ($byParent->get($parentId, collect()) as $category) {
+app/Http/Controllers/Admin/NewsController.php:18:        $news = $query->get();
+app/Http/Controllers/Admin/OrderController.php:45:        $products = Product::query()->active()->orderBy('title')->get();
+app/Http/Controllers/Admin/OrderController.php:99:        $products = Product::query()->active()->orderBy('title')->get();
+app/Http/Controllers/Admin/OrderController.php:150:        foreach ($lines as $line) {
+app/Http/Controllers/Admin/OrderController.php:151:            $product = $products->get((int) $line['product_id']);
+app/Http/Controllers/Admin/PageController.php:18:        $pages = $query->get();
+app/Http/Controllers/Admin/ProductController.php:53:            $data['photo'] = $this->imageService->store($request->file('photo'));
+app/Http/Controllers/Admin/ProductController.php:76:                $this->imageService->delete($product->photo);
+app/Http/Controllers/Admin/ProductController.php:78:            $data['photo'] = $this->imageService->store($request->file('photo'));
+app/Http/Controllers/Admin/ProductController.php:92:            $this->imageService->delete($product->photo);
+app/Http/Controllers/Admin/SettingController.php:85:        foreach (self::GROUPS as $key => $group) {
+app/Http/Controllers/Admin/SettingController.php:87:            foreach ($group['slugs'] as $slug) {
+app/Http/Controllers/Admin/SettingController.php:111:        foreach ($data['settings'] as $slug => $value) {
+app/Http/Controllers/Frontend/BrandController.php:14:        $brands = Brand::orderBy('title')->withCount('products')->get();
+app/Http/Controllers/Frontend/BrandController.php:30:            ->get()
+app/Http/Controllers/Frontend/HomeController.php:15:            'products' => Product::query()->active()->latest('id')->limit(3)->get(),
+app/Http/Controllers/Frontend/HomeController.php:16:            'recentNews' => News::query()->where('status', 1)->latest('created_at')->limit(3)->get(),
+app/Http/Controllers/Frontend/Shop/CartController.php:17:        $items = $this->cart->items();
+app/Http/Controllers/Frontend/Shop/CartController.php:21:            'total' => $this->cart->total($items),
+app/Http/Controllers/Frontend/Shop/CartController.php:27:        $this->cart->add(
+app/Http/Controllers/Frontend/Shop/CartController.php:37:        $this->cart->remove($id); // missing item is silently ignored
+app/Http/Controllers/Frontend/Shop/CategoryController.php:47:            ->get()
+app/Http/Controllers/Frontend/Shop/CategoryController.php:89:        foreach ($nodes as $node) {
+app/Http/Controllers/Frontend/Shop/CategoryController.php:92:            if ($node->children->isNotEmpty()) {
+app/Http/Controllers/Frontend/Shop/OrderController.php:25:        $items = $this->cart->items();
+app/Http/Controllers/Frontend/Shop/OrderController.php:32:        $total = $this->cart->total($items);
+app/Http/Controllers/Frontend/Shop/OrderController.php:67:        $this->cart->clear();
+app/Http/Controllers/Frontend/SitemapController.php:20:                    'lastmod' => $category->updated_at?->toAtomString(),
+app/Http/Controllers/Frontend/SitemapController.php:22:                ->concat(Product::query()->active()->get()->map(fn (Product $product) => [
+app/Http/Controllers/Frontend/SitemapController.php:24:                    'lastmod' => $product->updated_at?->toAtomString(),
+app/Http/Controllers/Frontend/SitemapController.php:28:                    'lastmod' => $page->updated_at?->toAtomString(),
+[exit=0]
+
+[D03] Indexes, foreign keys and query shape (triage signal)
+$ ["rg","--no-config","--color","never","--sort","path","--path-separator","/","--line-number","--with-filename","--glob","*.php","--glob","*.xml","--","->(index|unique|foreignId|constrained|where|whereIn|orderBy|latest)\\(","database/migrations","app"]
+database/migrations/0001_01_01_000000_create_users_table.php:17:            $table->string('email')->unique();
+database/migrations/0001_01_01_000000_create_users_table.php:32:            $table->foreignId('user_id')->nullable()->index();
+database/migrations/0001_01_01_000000_create_users_table.php:36:            $table->integer('last_activity')->index();
+database/migrations/0001_01_01_000001_create_cache_table.php:17:            $table->bigInteger('expiration')->index();
+database/migrations/0001_01_01_000001_create_cache_table.php:23:            $table->bigInteger('expiration')->index();
+database/migrations/0001_01_01_000002_create_jobs_table.php:16:            $table->string('queue')->index();
+database/migrations/0001_01_01_000002_create_jobs_table.php:39:            $table->string('uuid')->unique();
+database/migrations/0001_01_01_000002_create_jobs_table.php:46:            $table->index(['connection', 'queue', 'failed_at']);
+database/migrations/2026_06_11_000001_create_shop_tables.php:13:            $table->foreignId('parent_id')->nullable()
+database/migrations/2026_06_11_000001_create_shop_tables.php:14:                ->constrained('shop_categories')->restrictOnDelete();
+database/migrations/2026_06_11_000001_create_shop_tables.php:16:            $table->string('slug')->unique();
+database/migrations/2026_06_11_000001_create_shop_tables.php:27:            $table->foreignId('cat_id')
+database/migrations/2026_06_11_000001_create_shop_tables.php:28:                ->constrained('shop_categories')->restrictOnDelete();
+database/migrations/2026_06_11_000001_create_shop_tables.php:40:            $table->index('slug');
+database/migrations/2026_06_11_000001_create_shop_tables.php:41:            $table->index('status');
+database/migrations/2026_06_11_000001_create_shop_tables.php:42:            $table->index('cat_id');
+database/migrations/2026_06_11_000001_create_shop_tables.php:48:            $table->string('slug')->unique();
+database/migrations/2026_06_11_000001_create_shop_tables.php:71:            $table->foreignId('order_id')
+database/migrations/2026_06_11_000001_create_shop_tables.php:72:                ->constrained('shop_orders')->cascadeOnDelete();
+database/migrations/2026_06_11_000001_create_shop_tables.php:73:            $table->foreignId('product_id')->nullable()
+database/migrations/2026_06_11_000001_create_shop_tables.php:74:                ->constrained('shop_products')->nullOnDelete();
+database/migrations/2026_06_11_000001_create_shop_tables.php:82:            $table->string('slug')->unique();
+database/migrations/2026_06_12_000001_create_shop_brands_table.php:14:            $table->string('slug')->unique();
+database/migrations/2026_06_12_000001_create_shop_brands_table.php:24:            $table->foreignId('brand_id')->nullable()->after('cat_id')
+database/migrations/2026_06_12_000001_create_shop_brands_table.php:25:                ->constrained('shop_brands')->nullOnDelete();
+database/migrations/2026_06_12_000006_add_user_id_to_shop_orders_table.php:12:            $table->foreignId('user_id')->nullable()->after('id')->constrained()->nullOnDelete();
+database/migrations/2026_06_12_000006_create_news_table.php:14:            $table->string('slug')->unique();
+database/migrations/2026_06_12_000006_create_news_table.php:22:            $table->index('slug');
+database/migrations/2026_06_12_000006_create_news_table.php:23:            $table->index('status');
+app/Http/Controllers/Admin/BrandController.php:18:        $query = Brand::withCount('products')->orderBy('title');
+app/Http/Controllers/Admin/BrandController.php:21:            $query->where('title', 'like', "%{$search}%");
+app/Http/Controllers/Admin/NewsController.php:15:            $query->where('title', 'like', "%{$search}%");
+app/Http/Controllers/Admin/OrderController.php:20:            $query->where(function ($q) use ($like) {
+app/Http/Controllers/Admin/OrderController.php:28:            $query->where('status', $status);
+app/Http/Controllers/Admin/OrderController.php:45:        $products = Product::query()->active()->orderBy('title')->get();
+app/Http/Controllers/Admin/OrderController.php:99:        $products = Product::query()->active()->orderBy('title')->get();
+app/Http/Controllers/Admin/PageController.php:15:            $query->where('title', 'like', "%{$search}%");
+app/Http/Controllers/Admin/ProductController.php:21:            $query->where('title', 'like', '%'.addcslashes($search, '%_\\').'%');
+app/Http/Controllers/Admin/ProductController.php:25:            $query->where('brand_id', $brandId);
+app/Http/Controllers/Admin/ProductController.php:29:            $query->where('cat_id', $categoryId);
+app/Http/Controllers/Admin/UserController.php:16:            $query->where(function ($q) use ($like) {
+app/Http/Controllers/Admin/UserController.php:17:                $q->where('name', 'like', $like)
+app/Http/Controllers/Frontend/HomeController.php:15:            'products' => Product::query()->active()->latest('id')->limit(3)->get(),
+app/Http/Controllers/Frontend/HomeController.php:16:            'recentNews' => News::query()->where('status', 1)->latest('created_at')->limit(3)->get(),
+app/Http/Controllers/Frontend/NewsController.php:13:        $news = News::query()->where('status', 1)->orderByDesc('created_at')->paginate(12);
+app/Http/Controllers/Frontend/NewsController.php:20:        $news = News::where('slug', $slug)->where('status', 1)->firstOrFail();
+app/Http/Controllers/Frontend/PageController.php:13:        $page = Page::query()->where('slug', $slug)->firstOrFail();
+app/Http/Controllers/Frontend/SearchController.php:42:            ->where(fn ($query) => $query
+app/Http/Controllers/Frontend/SearchController.php:45:            ->orderBy('title')
+app/Http/Controllers/Frontend/Shop/CategoryController.php:24:            ->whereIn('cat_id', $descendantIds);
+app/Http/Controllers/Frontend/Shop/CategoryController.php:32:            $query->whereIn('brand_id', $selectedBrands);
+app/Http/Controllers/Frontend/Shop/CategoryController.php:37:        $query->orderBy(self::SORTABLE[$sort] ?? 'id', $dir);
+app/Http/Controllers/Frontend/Shop/CategoryController.php:40:            ->whereIn('cat_id', $descendantIds)
+app/Http/Controllers/Frontend/Shop/CategoryController.php:46:            ->orderBy('title')
+app/Http/Requests/AddToCartRequest.php:22:                    ->where('status', Product::STATUS_ACTIVE),
+app/Models/News.php:51:            fn () => static::query()->where('status', 1)->orderByDesc('created_at')->get());
+app/Models/Page.php:52:            fn () => static::query()->orderBy('title')->get());
+app/Models/Shop/Category.php:61:            fn () => static::query()->orderBy('title')->get());
+app/Models/Shop/Product.php:59:        return $query->where('status', self::STATUS_ACTIVE);
+app/Services/CartService.php:66:            ->whereIn('id', array_keys($cart))
+[exit=0]
+
+[exit=0]

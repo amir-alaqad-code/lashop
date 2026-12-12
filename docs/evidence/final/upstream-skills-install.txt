@@ -1,0 +1,7 @@
+2026-12-12T17:17:15.0472017+02:00
+Manual Codex project installation from pinned upstream Git trees. No remote installer executed.
+laravel-owasp-security https://github.com/AsyrafHussin/agent-skills.git@6c9bfb8899adc4c00dd9fc37fcd7952079a944ee (18 source files) SHA256=D3E4CDBC0A240ED78C491E2D8F41E2E23B27FE1ED52DC5D3F388BEF019EAFAAC
+frontend-performance-review https://github.com/me-shaon/agent-skills.git@1050eba66de1eb9fc136d3ba19323d163e3a4ffc (1 source files) SHA256=0B80433ECCA66518CCDE9DA4DE7A752D055F503A584306B7F30530C4F32555E7
+laravel-database-optimization https://github.com/AsyrafHussin/agent-skills.git@6c9bfb8899adc4c00dd9fc37fcd7952079a944ee (39 source files) SHA256=99F9DF7AB6792565C91748B888EC80AA9706FE3332531E726DAE35C2932FBB6E
+laravel-best-practices https://github.com/laravel/boost.git@1caa4f209ed16a0d0cee120813db9f9af078c522 (20 source files) SHA256=45C7E0426A76A4B81F0C13E46067E492B674594CB5C9FAE0E4A55F38CF937DA4
+laravel-testing https://github.com/AsyrafHussin/agent-skills.git@6c9bfb8899adc4c00dd9fc37fcd7952079a944ee (28 source files) SHA256=1231AE20A73808E1307F3FBA32A31F3822B91C2596BD51288820FA4F6DC13DB3

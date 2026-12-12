@@ -1,0 +1,4 @@
+2026-12-12T17:23:17.7971821+02:00
+php vendor/bin/pint --test app/Http/Controllers/Admin/OrderController.php app/Http/Controllers/Frontend/Shop/CartController.php app/Http/Controllers/Frontend/Shop/CategoryController.php app/Http/Controllers/Frontend/Shop/OrderController.php app/Services/CartService.php tests/Feature/AssignmentAuditTest.php .agents/audit/collect.php
+{"tool":"pint","result":"passed"}
+[exit=0]

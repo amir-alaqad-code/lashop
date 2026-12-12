@@ -1,103 +1,95 @@
-# Lashop — Assignment 4
+# Lashop · Laravel audit and fixes
 
-الرقم الجامعي **120221924**. Lashop متجر Laravel مفتوح المصدر لـ Igor Veselov، يضم كتالوجًا مبنيًا على SQLite، وسلة وطلبات، ولوحة تحكم لإدارة المنتجات والأقسام والعلامات والطلبات. تحمي مجموعة `/admin` وسائط `auth` و`admin`، ويرتبط المنتج بالقسم والعلامة ويحتوي الطلب على عناصره. اخترته لوجود هذه المسارات، وSQLite دون خدمة منفصلة، واختبارات Pest، وتعليمات تشغيل محلية. [المصدر الأصلي](https://github.com/igoves/lashop/tree/3e0c1ea81fb2b2cd7945dc10bc3f146dca282464) · [الترخيص MIT](LICENSE).
+Lashop is Igor Veselov’s MIT-licensed Laravel storefront with a product catalog, cart, customer accounts, and an admin order workflow. This case study starts from upstream `v2.0`. It follows five reported problems from source inspection through local verification, fixes, and regression tests. [Original project and revision](https://github.com/igoves/lashop/tree/3e0c1ea81fb2b2cd7945dc10bc3f146dca282464) · [MIT license](LICENSE)
 
-بدأ التدقيق من `v2.0`، الالتزام `3e0c1ea81fb2b2cd7945dc10bc3f146dca282464` بتاريخ 13 يونيو 2026. يحفظ مستودع العمل تاريخ المصدر. يسجل [دليل Git](docs/evidence/baseline/git-history.txt) عدد الالتزامات الأصلية، وتسجل [بيانات GitHub](docs/evidence/baseline/github-metadata.txt) آخر دفع إلى المستودع وقت الفحص.
+![Lashop storefront captured from the local production-mode preview](docs/screenshots/storefront.jpg)
 
-## المتطلبات
+[Catalog filter](docs/screenshots/catalog-filter.jpg) · [Cart and checkout](docs/screenshots/cart.jpg) · [Capture environment](docs/PREVIEW.md)
 
-- PHP ‏8.4.1 على الأقل مع `pdo_sqlite` و`sqlite3` و`mbstring` و`openssl` و`fileinfo` و`gd` وامتدادات Composer/PHPUnit الأساسية. استُخدم PHP ‏8.4.28. يتحقق `composer check-platform-reqs` من متطلبات الاعتماديات الفعلية.
-- Composer 2. استُخدم Composer ‏2.8.12.
-- Node.js ‏22.12 أو أحدث وnpm. استُخدم Node ‏24.22.3 وnpm ‏11.7.0. راجع قيود Vite و`concurrently` في [package-lock.json](package-lock.json).
-- اتصال للتثبيت وبناء الخطوط من Bunny Fonts. تشغيل التطبيق بعد البناء يحتاج PHP وملف SQLite المحلي. لإعادة الفحص النصي ثبّت ripgrep.
+## What changed
 
-## Windows PowerShell
+| Finding | Change | Verified behavior |
+| --- | --- | --- |
+| F01 | Use the same line-level rounding for the cart and persisted order | A cart showing 0.04 now saves 0.04, where it previously saved 0.03 |
+| F02 | Bind order-search values and escape literal SQL LIKE characters | Searching for `Alpha_Beta` returns the literal match |
+| F03 | Reuse the product collection when calculating the cart total | Product lookups on the test cart went from 2 to 1 |
+| F04 | Reuse the existing aggregate when applying a brand filter | Product queries on the filtered category went from 6 to 4 |
+| F05 | Batch product reads and require each order line to reference one integer ID | Product lookups per admin order request went from 6 to 1, and malformed lines leave orders unchanged |
 
-نفّذ من المجلد الذي يحتوي `artisan` بعد فك ZIP.
+[Evidence and scope](docs/IMPROVEMENTS.md) · [Query fixtures and method](docs/PERFORMANCE_REPORT.md) · [Package audits](docs/SECURITY_REPORT.md)
+
+## Run locally
+
+Use PHP 8.4.28 or a newer compatible version in the 8.4 series, Composer 2, Node.js 22.12+ or another version supported by the lockfile, and the PHP `pdo_sqlite`, `sqlite3`, `mbstring`, `openssl`, `fileinfo`, and `gd` extensions. `composer check-platform-reqs` checks the full extension set. Composer and npm need registry access. The asset build also fetches fonts from Bunny Fonts.
+
+From the project root, initialize the environment and an empty SQLite file.
 
 ```powershell
+# Windows PowerShell
 Copy-Item .env.example .env
-if (-not (Test-Path database/database.sqlite)) { New-Item -ItemType File database/database.sqlite | Out-Null }
-composer install
-composer check-platform-reqs
-php artisan key:generate
-php artisan migrate
-php artisan db:seed --class=SettingsSeeder
-npm ci --ignore-scripts --no-audit --no-fund
-npm run build
-php artisan test
-php artisan serve --host=127.0.0.1 --port=8000
+if (-not (Test-Path database/database.sqlite)) {
+    New-Item -ItemType File database/database.sqlite | Out-Null
+}
 ```
 
-افتح [المتجر المحلي](http://127.0.0.1:8000/) أو [صفحة الدخول](http://127.0.0.1:8000/login). بعد الدخول بحساب مدير محلي، افتح [لوحة الإدارة](http://127.0.0.1:8000/admin).
-
-## Linux وmacOS
-
-```bash
+```sh
+# Linux or macOS
 cp .env.example .env
 touch database/database.sqlite
+```
+
+Then run these commands on either platform.
+
+```sh
 composer install
 composer check-platform-reqs
 php artisan key:generate
 php artisan migrate
 php artisan db:seed --class=SettingsSeeder
-npm ci --ignore-scripts --no-audit --no-fund
+npm ci --ignore-scripts
 npm run build
 php artisan test
 php artisan serve --host=127.0.0.1 --port=8000
 ```
 
-الأوامر متوافقة مع بنية المشروع، وسُجل تنفيذها على Windows. ينشئ `key:generate` مفتاحًا محليًا. يستخدم البريد المحلي `MAIL_MAILER=log`. إعداد SMTP الحقيقي يحتاج القيم الخاصة بك.
-
-### حساب مدير اختياري
-
-بعد migrations، شغّل `php artisan tinker` وأدخل الأسطر التالية داخل Tinker. يولّد الأمر كلمة مرور خاصة بتشغيلك ويطبعها في طرفيتك. استخدم الحساب محليًا.
+Open [the storefront](http://127.0.0.1:8000/). The seeded setup contains store settings. To sign in as an administrator on your own local installation, run `php artisan tinker` and create a local account with a generated password.
 
 ```php
 $password = Illuminate\Support\Str::password(24);
-$user = new App\Models\User(['name' => 'Local Admin', 'email' => 'local-admin@example.test', 'password' => $password]);
+$user = new App\Models\User([
+    'name' => 'Local Admin',
+    'email' => 'local-admin@example.test',
+    'password' => $password,
+]);
 $user->is_admin = true;
 $user->save();
 echo $password.PHP_EOL;
 ```
 
-`SettingsSeeder` يزرع إعدادات المتجر فقط. استُخدم `php artisan migrate --seed` في قاعدة الخط الأساسي المنفصلة للتحقق من سلسلة seeders الأصلية، التي تنشئ أيضًا حسابات العرض. استخدم مسار زرع الإعدادات أعلاه عند إعداد نسختك المحلية.
+Use that account at [the login page](http://127.0.0.1:8000/login), then open [the admin dashboard](http://127.0.0.1:8000/admin). Local email uses the configured log mailer.
 
-## التدقيق والإصلاحات
+## Review and reproduce
 
-| ID | التغيير |
-| --- | --- |
-| F01 | يحفظ Checkout المبلغ نفسه الذي تعرضه السلة بعد تقريب كل بند. |
-| F02 | يعامل بحث الطلبات رموز `LIKE` المدخلة كنص مع إبقاء القيم في SQL bindings. |
-| F03 | تعرض السلة البنود والمجموع من نتيجة تحميل واحدة. |
-| F04 | تستخدم تصفية العلامات تجميعًا واحدًا لأعداد العلامات. |
-| F05 | يحمل مسارا إنشاء الطلب الإداري وتعديله المنتجات المطلوبة دفعة واحدة. |
-
-في Codex افتح جذر المشروع واستدع المهارة باسمها من [سجل المهارات](docs/SKILLS_MANIFEST.md). يمكنك تشغيل المنفّذ المكافئ مباشرة.
-
-```powershell
+```sh
+php artisan test tests/Feature/AssignmentAuditTest.php --no-ansi
+composer audit --locked
+npm audit
 php .agents/audit/collect.php security
 php .agents/audit/collect.php performance
 php .agents/audit/collect.php database
 php .agents/audit/collect.php architecture
 php .agents/audit/collect.php testing
-$env:LASHOP_AUDIT_METRICS = '1'
-php artisan test tests/Feature/AssignmentAuditTest.php --no-ansi
-Remove-Item Env:LASHOP_AUDIT_METRICS
 ```
 
-في Linux وmacOS شغّل أوامر PHP نفسها، وأضف بادئة `LASHOP_AUDIT_METRICS=1` لأمر الاختبار إذا أردت خرج القياسات.
+The collector uses ripgrep. The five installed upstream skills, their Git revisions, and the original audit procedure are in the [skill manifest](docs/SKILLS_MANIFEST.md). The [initial findings](docs/INITIAL_FINDINGS.md) keep tool leads and verified results traceable.
 
-| التقرير | المحتوى |
+| Report | Focus |
 | --- | --- |
-| [IMPROVEMENTS](docs/IMPROVEMENTS.md) | ترتيب المشكلات، الأدلة قبل التغيير وبعده، وأسئلة المراجعة |
-| [SECURITY_REPORT](docs/SECURITY_REPORT.md) | التفويض وCSRF وحدود فحص مدخلات SQL وBlade واعتماديات Composer |
-| [PERFORMANCE_REPORT](docs/PERFORMANCE_REPORT.md) | العينة ومقارنة الاستعلامات |
-| [DATABASE_REPORT](docs/DATABASE_REPORT.md) | علاقات Eloquent وأثر الاستعلامات |
-| [CODE_REVIEW_REPORT](docs/CODE_REVIEW_REPORT.md) | تتبّع قواعد المجموع والبحث وتحديث البيانات |
-| [TESTING_REPORT](docs/TESTING_REPORT.md) | خط الأساس واختبارات الرجوع وإعادة الفحص |
-| [INITIAL_FINDINGS](docs/INITIAL_FINDINGS.md) | إشارات الأدوات ونتيجة التحقق لكل منها |
+| [Security](docs/SECURITY_REPORT.md) | Boundaries, false positives, and locked packages |
+| [Performance](docs/PERFORMANCE_REPORT.md) | Query counts and what was measured |
+| [Database](docs/DATABASE_REPORT.md) | Eloquent access patterns and SQLite |
+| [Code review](docs/CODE_REVIEW_REPORT.md) | Causes and boundaries of the changes |
+| [Testing](docs/TESTING_REPORT.md) | Original suite, failing reproductions, and final checks |
+| [Assignment handoff](docs/SUBMISSION.md) | Task checklist, personal review, and GitHub publishing |
 
-تعطل التثبيت أولًا بسبب حد PHP في القفل. استُخدمت نسخة PHP الرسمية المتحقق من بصمتها. أدت مهلات GitHub إلى إعادة تنزيل الأرشيفات من المراجع المثبتة، واستخدمت إعادة محاولة لبناء Vite بسبب مهلة Bunny Fonts. احتاج المضيف المقيّد إلى توجيه caches الخاصة بالإقلاع إلى مجلد مؤقت قابل للكتابة. توجد المخرجات الأصلية في [evidence/baseline](docs/evidence/baseline/). يحتوي المشروع على تنبيهات اعتماديات موثقة في تقرير الأمان، وإعداد التشغيل هنا محلي.
-
-هذا الأرشيف مصدر التطبيق للتشغيل المحلي والرفع اليدوي. راجع متطلب رابط المستودع في منصة الجامعة.
+The screenshots were taken from the running application with production settings and a dedicated local SQLite database. The documentation distinguishes this preview from a public deployment.

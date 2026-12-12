@@ -1,0 +1,329 @@
+2026-12-12T17:23:20.0714921+02:00
+php .agents/audit/collect.php testing
+collector=1.0.0 mode=testing UTC=2026-12-12T15:23:20+00:00 PHP=8.4.28
+$ ["rg","--version"]
+ripgrep 15.2.0
+
+features:+pcre2
+simd(compile):+SSE2,-SSSE3,-AVX2
+simd(runtime):+SSE2,+SSSE3,+AVX2
+
+PCRE2 10.48 is available (JIT is available)
+[exit=0]
+
+[T01] Existing feature assertions and test data patterns (triage signal)
+$ ["rg","--no-config","--color","never","--sort","path","--path-separator","/","--line-number","--with-filename","--glob","*.php","--glob","*.xml","--","it\\(|test\\(|assert(Successful|NotFound|Forbidden|Invalid|SessionHasErrors|DatabaseHas|Redirect)|::fake\\(","tests/Feature"]
+tests/Feature/Admin/AuthTest.php:8:test('guest hitting GET /admin redirects to login', function () {
+tests/Feature/Admin/AuthTest.php:10:        ->assertRedirect('/login');
+tests/Feature/Admin/AuthTest.php:13:test('authenticated non-admin hitting GET /admin gets 403', function () {
+tests/Feature/Admin/AuthTest.php:18:        ->assertForbidden();
+tests/Feature/Admin/AuthTest.php:21:test('authenticated admin hitting GET /admin gets 200', function () {
+tests/Feature/Admin/AuthTest.php:29:test('POST /login with valid credentials redirects', function () {
+tests/Feature/Admin/AuthTest.php:38:    ])->assertRedirect();
+tests/Feature/Admin/AuthTest.php:41:test('POST /login with invalid credentials returns back with errors', function () {
+tests/Feature/Admin/AuthTest.php:50:    ])->assertSessionHasErrors('email');
+tests/Feature/Admin/AuthTest.php:53:test('POST /logout redirects and invalidates session', function () {
+tests/Feature/Admin/AuthTest.php:58:        ->assertRedirect('/');
+tests/Feature/Admin/CategoriesTest.php:12:test('guest cannot access categories index', function () {
+tests/Feature/Admin/CategoriesTest.php:14:        ->assertRedirect(route('login'));
+tests/Feature/Admin/CategoriesTest.php:17:test('guest cannot access categories create', function () {
+tests/Feature/Admin/CategoriesTest.php:19:        ->assertRedirect(route('login'));
+tests/Feature/Admin/CategoriesTest.php:22:test('guest cannot submit categories store', function () {
+tests/Feature/Admin/CategoriesTest.php:24:        ->assertRedirect(route('login'));
+tests/Feature/Admin/CategoriesTest.php:27:test('guest cannot access categories edit', function () {
+tests/Feature/Admin/CategoriesTest.php:31:        ->assertRedirect(route('login'));
+tests/Feature/Admin/CategoriesTest.php:34:test('guest cannot submit categories update', function () {
+tests/Feature/Admin/CategoriesTest.php:38:        ->assertRedirect(route('login'));
+tests/Feature/Admin/CategoriesTest.php:41:test('guest cannot submit categories destroy', function () {
+tests/Feature/Admin/CategoriesTest.php:45:        ->assertRedirect(route('login'));
+tests/Feature/Admin/CategoriesTest.php:50:test('non-admin cannot access categories index', function () {
+tests/Feature/Admin/CategoriesTest.php:55:        ->assertForbidden();
+tests/Feature/Admin/CategoriesTest.php:58:test('non-admin cannot access categories create', function () {
+tests/Feature/Admin/CategoriesTest.php:63:        ->assertForbidden();
+tests/Feature/Admin/CategoriesTest.php:66:test('non-admin cannot submit categories store', function () {
+tests/Feature/Admin/CategoriesTest.php:71:        ->assertForbidden();
+tests/Feature/Admin/CategoriesTest.php:74:test('non-admin cannot access categories edit', function () {
+tests/Feature/Admin/CategoriesTest.php:80:        ->assertForbidden();
+tests/Feature/Admin/CategoriesTest.php:83:test('non-admin cannot submit categories update', function () {
+tests/Feature/Admin/CategoriesTest.php:89:        ->assertForbidden();
+tests/Feature/Admin/CategoriesTest.php:92:test('non-admin cannot submit categories destroy', function () {
+tests/Feature/Admin/CategoriesTest.php:98:        ->assertForbidden();
+tests/Feature/Admin/CategoriesTest.php:103:test('admin sees all categories on index', function () {
+tests/Feature/Admin/CategoriesTest.php:117:test('admin can create a root category', function () {
+tests/Feature/Admin/CategoriesTest.php:125:        ->assertRedirect(route('admin.categories.index'));
+tests/Feature/Admin/CategoriesTest.php:127:    $this->assertDatabaseHas('shop_categories', [
+tests/Feature/Admin/CategoriesTest.php:134:test('admin can create a child category', function () {
+tests/Feature/Admin/CategoriesTest.php:144:        ->assertRedirect(route('admin.categories.index'));
+tests/Feature/Admin/CategoriesTest.php:146:    $this->assertDatabaseHas('shop_categories', [
+tests/Feature/Admin/CategoriesTest.php:153:test('admin can update a category', function () {
+tests/Feature/Admin/CategoriesTest.php:162:        ->assertRedirect(route('admin.categories.index'));
+tests/Feature/Admin/CategoriesTest.php:168:test('admin cannot delete a category with children', function () {
+tests/Feature/Admin/CategoriesTest.php:175:        ->assertRedirect()
+tests/Feature/Admin/CategoriesTest.php:178:    $this->assertDatabaseHas('shop_categories', ['id' => $parent->id]);
+tests/Feature/Admin/CategoriesTest.php:181:test('admin cannot delete a category with products', function () {
+tests/Feature/Admin/CategoriesTest.php:188:        ->assertRedirect()
+tests/Feature/Admin/CategoriesTest.php:191:    $this->assertDatabaseHas('shop_categories', ['id' => $category->id]);
+tests/Feature/Admin/CategoriesTest.php:194:test('admin can delete a category without children or products', function () {
+tests/Feature/Admin/CategoriesTest.php:200:        ->assertRedirect(route('admin.categories.index'));
+tests/Feature/Admin/CategoriesTest.php:207:test('store with duplicate slug fails unique validation', function () {
+tests/Feature/Admin/CategoriesTest.php:216:        ->assertSessionHasErrors('slug');
+tests/Feature/Admin/CategoriesTest.php:219:test('store with invalid slug characters fails validation', function () {
+tests/Feature/Admin/CategoriesTest.php:227:        ->assertSessionHasErrors('slug');
+tests/Feature/Admin/CategoriesTest.php:230:test('update with the same slug does not fail unique validation', function () {
+tests/Feature/Admin/CategoriesTest.php:239:        ->assertRedirect(route('admin.categories.index'));
+tests/Feature/Admin/CategoriesTest.php:244:test('cannot set category as its own parent', function () {
+tests/Feature/Admin/CategoriesTest.php:254:        ->assertSessionHasErrors('parent_id');
+tests/Feature/Admin/CategoriesTest.php:257:test('cannot set a descendant as parent (would create cycle)', function () {
+tests/Feature/Admin/CategoriesTest.php:268:        ->assertSessionHasErrors('parent_id');
+tests/Feature/Admin/OrdersTest.php:12:test('guest cannot access orders index', function () {
+tests/Feature/Admin/OrdersTest.php:14:        ->assertRedirect(route('login'));
+tests/Feature/Admin/OrdersTest.php:17:test('guest cannot access orders show', function () {
+tests/Feature/Admin/OrdersTest.php:21:        ->assertRedirect(route('login'));
+tests/Feature/Admin/OrdersTest.php:26:test('non-admin cannot access orders index', function () {
+tests/Feature/Admin/OrdersTest.php:31:        ->assertForbidden();
+tests/Feature/Admin/OrdersTest.php:34:test('non-admin cannot access orders show', function () {
+tests/Feature/Admin/OrdersTest.php:40:        ->assertForbidden();
+tests/Feature/Admin/OrdersTest.php:45:test('admin index shows list of orders with total', function () {
+tests/Feature/Admin/OrdersTest.php:59:test('admin show displays order details with items', function () {
+tests/Feature/Admin/OrdersTest.php:91:test('admin show displays legacy_order text when not null', function () {
+tests/Feature/Admin/PagesTest.php:11:test('guest cannot access pages index', function () {
+tests/Feature/Admin/PagesTest.php:13:        ->assertRedirect(route('login'));
+tests/Feature/Admin/PagesTest.php:16:test('guest cannot access pages create', function () {
+tests/Feature/Admin/PagesTest.php:18:        ->assertRedirect(route('login'));
+tests/Feature/Admin/PagesTest.php:21:test('guest cannot submit pages store', function () {
+tests/Feature/Admin/PagesTest.php:23:        ->assertRedirect(route('login'));
+tests/Feature/Admin/PagesTest.php:26:test('guest cannot access pages edit', function () {
+tests/Feature/Admin/PagesTest.php:30:        ->assertRedirect(route('login'));
+tests/Feature/Admin/PagesTest.php:33:test('guest cannot submit pages update', function () {
+tests/Feature/Admin/PagesTest.php:37:        ->assertRedirect(route('login'));
+tests/Feature/Admin/PagesTest.php:40:test('guest cannot submit pages destroy', function () {
+tests/Feature/Admin/PagesTest.php:44:        ->assertRedirect(route('login'));
+tests/Feature/Admin/PagesTest.php:49:test('non-admin cannot access pages index', function () {
+tests/Feature/Admin/PagesTest.php:54:        ->assertForbidden();
+tests/Feature/Admin/PagesTest.php:57:test('non-admin cannot access pages create', function () {
+tests/Feature/Admin/PagesTest.php:62:        ->assertForbidden();
+tests/Feature/Admin/PagesTest.php:65:test('non-admin cannot submit pages store', function () {
+tests/Feature/Admin/PagesTest.php:70:        ->assertForbidden();
+tests/Feature/Admin/PagesTest.php:73:test('non-admin cannot access pages edit', function () {
+tests/Feature/Admin/PagesTest.php:79:        ->assertForbidden();
+tests/Feature/Admin/PagesTest.php:82:test('non-admin cannot submit pages update', function () {
+tests/Feature/Admin/PagesTest.php:88:        ->assertForbidden();
+tests/Feature/Admin/PagesTest.php:91:test('non-admin cannot submit pages destroy', function () {
+tests/Feature/Admin/PagesTest.php:97:        ->assertForbidden();
+tests/Feature/Admin/PagesTest.php:102:test('admin sees all pages on index', function () {
+tests/Feature/Admin/PagesTest.php:116:test('admin can view pages create form', function () {
+tests/Feature/Admin/PagesTest.php:125:test('admin can create a page', function () {
+tests/Feature/Admin/PagesTest.php:133:        ->assertRedirect(route('admin.pages.index'));
+tests/Feature/Admin/PagesTest.php:135:    $this->assertDatabaseHas('pages', ['slug' => 'about-us', 'title' => 'About Us']);
+tests/Feature/Admin/PagesTest.php:138:test('admin can view pages edit form', function () {
+tests/Feature/Admin/PagesTest.php:149:test('admin can update a page', function () {
+tests/Feature/Admin/PagesTest.php:158:        ->assertRedirect(route('admin.pages.index'));
+tests/Feature/Admin/PagesTest.php:164:test('admin can delete a page', function () {
+tests/Feature/Admin/PagesTest.php:170:        ->assertRedirect(route('admin.pages.index'));
+tests/Feature/Admin/PagesTest.php:177:test('store without title fails validation', function () {
+tests/Feature/Admin/PagesTest.php:182:        ->assertSessionHasErrors('title');
+tests/Feature/Admin/PagesTest.php:185:test('store without slug fails validation', function () {
+tests/Feature/Admin/PagesTest.php:190:        ->assertSessionHasErrors('slug');
+tests/Feature/Admin/PagesTest.php:193:test('store with duplicate slug fails unique validation', function () {
+tests/Feature/Admin/PagesTest.php:202:        ->assertSessionHasErrors('slug');
+tests/Feature/Admin/PagesTest.php:205:test('update with the same slug does not fail unique validation', function () {
+tests/Feature/Admin/PagesTest.php:214:        ->assertRedirect(route('admin.pages.index'));
+tests/Feature/Admin/PagesTest.php:219:test('store with invalid slug characters fails validation', function () {
+tests/Feature/Admin/PagesTest.php:227:        ->assertSessionHasErrors('slug');
+tests/Feature/Admin/ProductsTest.php:14:test('guest cannot access products index', function () {
+tests/Feature/Admin/ProductsTest.php:16:        ->assertRedirect(route('login'));
+tests/Feature/Admin/ProductsTest.php:19:test('guest cannot access products create', function () {
+tests/Feature/Admin/ProductsTest.php:21:        ->assertRedirect(route('login'));
+tests/Feature/Admin/ProductsTest.php:24:test('guest cannot submit products store', function () {
+tests/Feature/Admin/ProductsTest.php:26:        ->assertRedirect(route('login'));
+tests/Feature/Admin/ProductsTest.php:29:test('guest cannot access products edit', function () {
+tests/Feature/Admin/ProductsTest.php:33:        ->assertRedirect(route('login'));
+tests/Feature/Admin/ProductsTest.php:36:test('guest cannot submit products update', function () {
+tests/Feature/Admin/ProductsTest.php:40:        ->assertRedirect(route('login'));
+tests/Feature/Admin/ProductsTest.php:43:test('guest cannot submit products destroy', function () {
+tests/Feature/Admin/ProductsTest.php:47:        ->assertRedirect(route('login'));
+tests/Feature/Admin/ProductsTest.php:52:test('non-admin cannot access products index', function () {
+tests/Feature/Admin/ProductsTest.php:57:        ->assertForbidden();
+tests/Feature/Admin/ProductsTest.php:60:test('non-admin cannot access products create', function () {
+tests/Feature/Admin/ProductsTest.php:65:        ->assertForbidden();
+tests/Feature/Admin/ProductsTest.php:68:test('non-admin cannot submit products store', function () {
+tests/Feature/Admin/ProductsTest.php:73:        ->assertForbidden();
+tests/Feature/Admin/ProductsTest.php:76:test('non-admin cannot access products edit', function () {
+tests/Feature/Admin/ProductsTest.php:82:        ->assertForbidden();
+tests/Feature/Admin/ProductsTest.php:85:test('non-admin cannot submit products update', function () {
+tests/Feature/Admin/ProductsTest.php:91:        ->assertForbidden();
+tests/Feature/Admin/ProductsTest.php:94:test('non-admin cannot submit products destroy', function () {
+tests/Feature/Admin/ProductsTest.php:100:        ->assertForbidden();
+tests/Feature/Admin/ProductsTest.php:105:test('admin index lists products with pagination', function () {
+tests/Feature/Admin/ProductsTest.php:118:test('admin can create a product without photo', function () {
+tests/Feature/Admin/ProductsTest.php:130:        ->assertRedirect(route('admin.products.index'));
+tests/Feature/Admin/ProductsTest.php:132:    $this->assertDatabaseHas('shop_products', [
+tests/Feature/Admin/ProductsTest.php:139:test('admin can upload photo when creating product', function () {
+tests/Feature/Admin/ProductsTest.php:154:            'photo' => UploadedFile::fake()->image('product.jpg', 100, 100),
+tests/Feature/Admin/ProductsTest.php:156:        ->assertRedirect(route('admin.products.index'));
+tests/Feature/Admin/ProductsTest.php:158:    $this->assertDatabaseHas('shop_products', [
+tests/Feature/Admin/ProductsTest.php:164:test('admin can update a product', function () {
+tests/Feature/Admin/ProductsTest.php:177:        ->assertRedirect(route('admin.products.index'));
+tests/Feature/Admin/ProductsTest.php:183:test('admin can delete a product', function () {
+tests/Feature/Admin/ProductsTest.php:189:        ->assertRedirect(route('admin.products.index'));
+tests/Feature/Admin/ProductsTest.php:194:test('admin delete removes old photo files', function () {
+tests/Feature/Admin/ProductsTest.php:204:        ->assertRedirect(route('admin.products.index'));
+tests/Feature/Admin/ProductsTest.php:209:test('admin update replaces old photo when new one uploaded', function () {
+tests/Feature/Admin/ProductsTest.php:226:            'photo' => UploadedFile::fake()->image('new.jpg', 100, 100),
+tests/Feature/Admin/ProductsTest.php:228:        ->assertRedirect(route('admin.products.index'));
+tests/Feature/Admin/ProductsTest.php:235:test('store with no title fails validation', function () {
+tests/Feature/Admin/ProductsTest.php:246:        ->assertSessionHasErrors('title');
+tests/Feature/Admin/ProductsTest.php:249:test('store with no cat_id fails validation', function () {
+tests/Feature/Admin/ProductsTest.php:259:        ->assertSessionHasErrors('cat_id');
+tests/Feature/Admin/ProductsTest.php:262:test('store with negative cost fails validation', function () {
+tests/Feature/Admin/ProductsTest.php:274:        ->assertSessionHasErrors('cost');
+tests/Feature/Admin/ProductsTest.php:277:test('store with invalid file type fails validation', function () {
+tests/Feature/Admin/ProductsTest.php:288:            'photo' => UploadedFile::fake()->create('document.pdf', 100, 'application/pdf'),
+tests/Feature/Admin/ProductsTest.php:290:        ->assertSessionHasErrors('photo');
+tests/Feature/Admin/ProductsTest.php:293:test('update with the same slug does not fail unique validation', function () {
+tests/Feature/Admin/ProductsTest.php:306:        ->assertRedirect(route('admin.products.index'));
+tests/Feature/Admin/SettingsTest.php:12:test('guest cannot access settings index', function () {
+tests/Feature/Admin/SettingsTest.php:14:        ->assertRedirect(route('login'));
+tests/Feature/Admin/SettingsTest.php:17:test('guest cannot access settings edit', function () {
+tests/Feature/Admin/SettingsTest.php:21:        ->assertRedirect(route('login'));
+tests/Feature/Admin/SettingsTest.php:24:test('guest cannot submit settings update', function () {
+tests/Feature/Admin/SettingsTest.php:28:        ->assertRedirect(route('login'));
+tests/Feature/Admin/SettingsTest.php:33:test('non-admin cannot access settings index', function () {
+tests/Feature/Admin/SettingsTest.php:38:        ->assertForbidden();
+tests/Feature/Admin/SettingsTest.php:41:test('non-admin cannot access settings edit', function () {
+tests/Feature/Admin/SettingsTest.php:47:        ->assertForbidden();
+tests/Feature/Admin/SettingsTest.php:50:test('non-admin cannot submit settings update', function () {
+tests/Feature/Admin/SettingsTest.php:56:        ->assertForbidden();
+tests/Feature/Admin/SettingsTest.php:61:test('admin sees all settings on index page', function () {
+tests/Feature/Admin/SettingsTest.php:96:test('admin can view settings edit form', function () {
+tests/Feature/Admin/SettingsTest.php:107:test('admin can update a setting and cache is cleared', function () {
+tests/Feature/Admin/SettingsTest.php:117:        ->assertRedirect(route('admin.settings.index'));
+tests/Feature/Admin/SettingsTest.php:126:test('admin can set setting value to null', function () {
+tests/Feature/Admin/SettingsTest.php:132:        ->assertRedirect(route('admin.settings.index'));
+tests/Feature/AssignmentAuditTest.php:25:test('F01 checkout stores the sum of the rounded cart lines', function () {
+tests/Feature/AssignmentAuditTest.php:33:        ->assertRedirect(route('orders.success'));
+tests/Feature/AssignmentAuditTest.php:43:test('F02 order search matches a literal underscore and still finds regular text', function () {
+tests/Feature/AssignmentAuditTest.php:57:test('F03 cart renders with one product SELECT', function () {
+tests/Feature/AssignmentAuditTest.php:75:test('F04 brand filter retains facet counts without extra product queries', function () {
+tests/Feature/AssignmentAuditTest.php:98:test('F05 admin saves six lines with a single product hydration query per request', function () {
+tests/Feature/AssignmentAuditTest.php:112:    $create->assertRedirect(route('admin.orders.show', $order));
+tests/Feature/AssignmentAuditTest.php:122:    $update->assertRedirect(route('admin.orders.show', $order));
+tests/Feature/AssignmentAuditTest.php:133:test('F05 rejects non-scalar product IDs without changing orders', function () {
+tests/Feature/AssignmentAuditTest.php:152:        ->assertRedirect(route('admin.orders.create'))
+tests/Feature/AssignmentAuditTest.php:153:        ->assertSessionHasErrors('lines.0.product_id');
+tests/Feature/AssignmentAuditTest.php:155:        ->assertRedirect(route('admin.orders.edit', $order))
+tests/Feature/AssignmentAuditTest.php:156:        ->assertSessionHasErrors('lines.0.product_id');
+tests/Feature/ExampleTest.php:3:it('returns a successful response', function () {
+tests/Feature/Frontend/CartTest.php:6:it('shows an empty cart', function () {
+tests/Feature/Frontend/CartTest.php:12:it('adds a product to the cart and redirects to it', function () {
+tests/Feature/Frontend/CartTest.php:16:        ->assertRedirect(route('cart.index'));
+tests/Feature/Frontend/CartTest.php:24:it('increments qty when the same product is added twice', function () {
+tests/Feature/Frontend/CartTest.php:33:it('shows the items count in the header', function () {
+tests/Feature/Frontend/CartTest.php:43:it('removes an item from the cart', function () {
+tests/Feature/Frontend/CartTest.php:48:        ->assertRedirect(route('cart.index'));
+tests/Feature/Frontend/CartTest.php:53:it('removing a missing item does not fail', function () {
+tests/Feature/Frontend/CartTest.php:54:    $this->delete('/cart/999999')->assertRedirect(route('cart.index'));
+tests/Feature/Frontend/CartTest.php:57:it('rejects invalid qty', function (mixed $qty) {
+tests/Feature/Frontend/CartTest.php:62:        ->assertSessionHasErrors('qty');
+tests/Feature/Frontend/CartTest.php:65:it('rejects a missing or hidden product', function () {
+tests/Feature/Frontend/CartTest.php:69:        ->assertSessionHasErrors('product_id');
+tests/Feature/Frontend/CartTest.php:72:        ->assertSessionHasErrors('product_id');
+tests/Feature/Frontend/CatalogTest.php:7:it('shows a category by nested path with products of subcategories', function () {
+tests/Feature/Frontend/CatalogTest.php:29:it('hides inactive products', function () {
+tests/Feature/Frontend/CatalogTest.php:40:it('returns 404 for an unknown path', function () {
+tests/Feature/Frontend/CatalogTest.php:43:    $this->get('/unknown')->assertNotFound();
+tests/Feature/Frontend/CatalogTest.php:44:    $this->get('/real/unknown')->assertNotFound();
+tests/Feature/Frontend/CatalogTest.php:47:it('paginates products by the products_count setting', function () {
+tests/Feature/Frontend/CatalogTest.php:61:it('sorts products by whitelisted fields', function () {
+tests/Feature/Frontend/FullajaxTest.php:5:it('returns a partial for fullajax requests', function () {
+tests/Feature/Frontend/FullajaxTest.php:18:it('returns the full page for regular requests', function () {
+tests/Feature/Frontend/MenuTest.php:7:it('renders root categories and pages in the top menu', function () {
+tests/Feature/Frontend/MenuTest.php:23:it('marks the current category as active in the menu', function () {
+tests/Feature/Frontend/MenuTest.php:31:it('renders the sidebar category tree on the category page', function () {
+tests/Feature/Frontend/MenuTest.php:41:it('renders breadcrumbs with the full ancestor chain', function () {
+tests/Feature/Frontend/OrderTest.php:18:it('creates an order with items from the cart and clears it', function () {
+tests/Feature/Frontend/OrderTest.php:19:    Mail::fake();
+tests/Feature/Frontend/OrderTest.php:29:    ])->assertRedirect(route('orders.success'));
+tests/Feature/Frontend/OrderTest.php:41:it('applies the rate to the order total but keeps raw prices in items', function () {
+tests/Feature/Frontend/OrderTest.php:42:    Mail::fake();
+tests/Feature/Frontend/OrderTest.php:48:        ->assertRedirect(route('orders.success'));
+tests/Feature/Frontend/OrderTest.php:55:it('sends a confirmation email when email is provided', function () {
+tests/Feature/Frontend/OrderTest.php:56:    Mail::fake();
+tests/Feature/Frontend/OrderTest.php:70:it('does not send an email when none is provided', function () {
+tests/Feature/Frontend/OrderTest.php:71:    Mail::fake();
+tests/Feature/Frontend/OrderTest.php:81:it('refuses to create an order from an empty cart', function () {
+tests/Feature/Frontend/OrderTest.php:82:    Mail::fake();
+tests/Feature/Frontend/OrderTest.php:85:        ->assertRedirect(route('cart.index'))
+tests/Feature/Frontend/OrderTest.php:86:        ->assertSessionHasErrors('cart');
+tests/Feature/Frontend/OrderTest.php:92:it('validates order fields', function (array $payload, string $field) {
+tests/Feature/Frontend/OrderTest.php:96:    $this->post('/orders', $payload)->assertSessionHasErrors($field);
+tests/Feature/Frontend/OrderTest.php:105:it('throttles order submissions', function () {
+tests/Feature/Frontend/OrderTest.php:106:    Mail::fake();
+tests/Feature/Frontend/OrderTest.php:119:it('renders the email with items, qty and rated total', function () {
+tests/Feature/Frontend/PagesTest.php:5:it('shows a static page with the site layout', function () {
+tests/Feature/Frontend/PagesTest.php:20:it('returns 404 for an unknown page', function () {
+tests/Feature/Frontend/PagesTest.php:21:    $this->get('/missing.html')->assertNotFound();
+tests/Feature/Frontend/ProductPageTest.php:5:it('shows an active product by id and slug', function () {
+tests/Feature/Frontend/ProductPageTest.php:13:it('redirects an outdated slug to the canonical url with 301', function () {
+tests/Feature/Frontend/ProductPageTest.php:18:        ->assertRedirect($product->url());
+tests/Feature/Frontend/ProductPageTest.php:21:it('returns 404 for a hidden product or unknown id', function () {
+tests/Feature/Frontend/ProductPageTest.php:24:    $this->get("/{$hidden->id}-hidden")->assertNotFound();
+tests/Feature/Frontend/ProductPageTest.php:25:    $this->get('/999999-anything')->assertNotFound();
+tests/Feature/Frontend/SearchTest.php:5:it('finds products by title and fulldesc', function () {
+tests/Feature/Frontend/SearchTest.php:17:it('hides inactive products from search', function () {
+tests/Feature/Frontend/SearchTest.php:25:it('redirects the search form post to the pretty url', function () {
+tests/Feature/Frontend/SearchTest.php:27:        ->assertRedirect(route('search.index', ['story' => 'red bike']));
+tests/Feature/Frontend/SearchTest.php:30:it('redirects an empty query to home', function () {
+tests/Feature/Frontend/SearchTest.php:31:    $this->post('/search', ['story' => '  '])->assertRedirect(route('home'));
+tests/Feature/Frontend/SearchTest.php:32:    $this->get('/search/%20')->assertRedirect(route('home'));
+tests/Feature/Frontend/SearchTest.php:35:it('escapes LIKE wildcards so % and _ are literal', function () {
+tests/Feature/Frontend/SeoTest.php:7:it('renders meta tags and canonical on the product page', function () {
+tests/Feature/Frontend/SeoTest.php:23:it('falls back to the entity title when meta_title is empty', function () {
+tests/Feature/Frontend/SeoTest.php:32:it('renders meta on static pages', function () {
+tests/Feature/Frontend/SeoTest.php:45:it('lists all active entities in sitemap.xml', function () {
+tests/Feature/Models/CategoryTest.php:8:it('has parent and children relations', function () {
+tests/Feature/Models/CategoryTest.php:16:it('has products relation', function () {
+tests/Feature/Models/CategoryTest.php:23:it('builds a nested tree from a single query', function () {
+tests/Feature/Models/CategoryTest.php:39:it('caches the category list and avoids repeated queries', function () {
+tests/Feature/Models/CategoryTest.php:50:it('flushes the cache when a category is saved or deleted', function () {
+tests/Feature/Models/CategoryTest.php:62:it('finds a category by nested slug path', function () {
+tests/Feature/Models/CategoryTest.php:72:it('returns null for an unknown or non-hierarchical path', function () {
+tests/Feature/Models/CategoryTest.php:81:it('collects descendant ids including its own', function () {
+tests/Feature/Models/CategoryTest.php:94:it('builds full slug path and breadcrumbs chain', function () {
+tests/Feature/Models/CategoryTest.php:104:it('forbids deleting a category that still has children', function () {
+tests/Feature/Models/FactoriesTest.php:11:it('creates valid records for every factory', function (string $model) {
+tests/Feature/Models/OrderTest.php:7:it('has items with product, title and price snapshots', function () {
+tests/Feature/Models/OrderTest.php:28:it('keeps items when the product is deleted (product_id becomes null)', function () {
+tests/Feature/Models/OrderTest.php:38:it('deletes items together with the order', function () {
+tests/Feature/Models/OrderTest.php:46:it('allows an order without email', function () {
+tests/Feature/Models/ProductTest.php:7:it('belongs to a category', function () {
+tests/Feature/Models/ProductTest.php:14:it('filters hidden products with the active scope', function () {
+tests/Feature/Models/ProductTest.php:25:it('casts cost to decimal', function () {
+tests/Feature/Models/ProductTest.php:31:it('forbids deleting a category that still has products', function () {
+tests/Feature/Models/SettingTest.php:6:it('returns a setting value via helper with default fallback', function () {
+tests/Feature/Models/SettingTest.php:14:it('loads all settings with a single cached query', function () {
+tests/Feature/Models/SettingTest.php:27:it('flushes the cache when a setting changes', function () {
+tests/Feature/Services/CartServiceTest.php:11:it('adds a product and increments qty on repeated add', function () {
+tests/Feature/Services/CartServiceTest.php:21:it('removes a product null-safely', function () {
+tests/Feature/Services/CartServiceTest.php:32:it('returns items with loaded products and per-line sums', function () {
+tests/Feature/Services/CartServiceTest.php:47:it('applies the rate setting to sums and total', function () {
+tests/Feature/Services/CartServiceTest.php:57:it('drops deleted and hidden products from items', function () {
+tests/Feature/Services/CartServiceTest.php:71:it('clears the cart', function () {
+[exit=0]
+
+[T02] Test environment settings (triage signal)
+$ ["rg","--no-config","--color","never","--sort","path","--path-separator","/","--line-number","--with-filename","--glob","*.php","--glob","*.xml","--","DB_CONNECTION|DB_DATABASE|CACHE_STORE|SESSION_DRIVER|MAIL_MAILER|QUEUE_CONNECTION","phpunit.xml"]
+phpunit.xml:25:        <env name="CACHE_STORE" value="array"/>
+phpunit.xml:26:        <env name="DB_CONNECTION" value="sqlite"/>
+phpunit.xml:27:        <env name="DB_DATABASE" value=":memory:"/>
+phpunit.xml:29:        <env name="MAIL_MAILER" value="array"/>
+phpunit.xml:30:        <env name="QUEUE_CONNECTION" value="sync"/>
+phpunit.xml:31:        <env name="SESSION_DRIVER" value="array"/>
+[exit=0]
+
+$ ["<workspace>\\work\\php8428\\php.exe","artisan","test","--no-ansi"]
+PHPUnit 12.5.29 by Sebastian Bergmann and contributors.
+Cannot open bootstrap script "<project>\vendor/autoload.php"
+[exit=2]
+
+[exit=2]
