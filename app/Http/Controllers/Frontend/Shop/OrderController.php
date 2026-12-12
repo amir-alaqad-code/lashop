@@ -29,10 +29,10 @@ class OrderController extends Controller
                 ->withErrors(['cart' => __('Your cart is empty.')]);
         }
 
-        $rate = $this->cart->rate();
+        $total = $this->cart->total($items);
 
         /** @var Order $order */
-        $order = DB::transaction(function () use ($request, $items, $rate) {
+        $order = DB::transaction(function () use ($request, $items, $total) {
             $validated = $request->validated();
 
             if (Auth::check()) {
@@ -51,10 +51,7 @@ class OrderController extends Controller
                 ...$validated,
                 'user_id' => $userId,
                 'status' => 'New',
-                // Σ cost × qty × rate
-                'total' => round($items->sum(
-                    fn (array $item) => (float) $item['product']->cost * $item['qty'] * $rate
-                ), 2),
+                'total' => $total,
             ]);
 
             $order->items()->createMany($items->map(fn (array $item) => [
