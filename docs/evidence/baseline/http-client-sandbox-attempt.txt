@@ -1,0 +1,7 @@
+2026-12-12T12:16:35.2633238+02:00
+PHP local server with the Laravel router on 127.0.0.1:8194
+GET / 000   (curl exit=7)
+GET /login 000   (curl exit=7)
+GET /cart 000   (curl exit=7)
+GET /sitemap.xml 000   (curl exit=7)
+GET /admin 000   (curl exit=7)

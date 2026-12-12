@@ -27,7 +27,8 @@ function signals(string $id, string $label, string $pattern, array $paths): void
     echo "[$id] $label (triage signal)".PHP_EOL;
     $paths = array_values(array_filter($paths, 'file_exists'));
     if ($paths === []) {
-        echo "No applicable paths.".PHP_EOL;
+        echo 'No applicable paths.'.PHP_EOL;
+
         return;
     }
     run(['rg', '--no-config', '--color', 'never', '--sort', 'path', '--path-separator', '/', '--line-number',
@@ -37,7 +38,7 @@ function signals(string $id, string $label, string $pattern, array $paths): void
 function artisan(array $arguments): void
 {
     if (! is_file('vendor/autoload.php')) {
-        echo "Artisan unavailable: install the locked dependencies and repeat this mode.".PHP_EOL;
+        echo 'Artisan unavailable: install the locked dependencies and repeat this mode.'.PHP_EOL;
         exit(3);
     }
     run([PHP_BINARY, 'artisan', ...$arguments, '--no-ansi']);

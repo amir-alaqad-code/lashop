@@ -143,7 +143,7 @@ Generating optimized autoload files
 
 In PackageManifest.php line 179:
                                                                                                                        
-  The C:\Users\akkad\Documents\Codex\2026-12-12\senior-laravel-assignment-4-ai-powered\work\lashop-checkout\bootstrap  
+  The <workspace>\work\lashop-checkout\bootstrap  
   \cache directory must be present and writable.                                                                       
                                                                                                                        
 

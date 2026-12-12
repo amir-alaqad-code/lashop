@@ -1,0 +1,4 @@
+2026-12-12T12:17:25.5477324+02:00
+php artisan test --no-ansi --bootstrap=<audit-temp>\phpunit-bootstrap.php
+{"tool":"pest","result":"passed","tests":181,"passed":181,"assertions":481,"duration_ms":5861}
+[exit=0]

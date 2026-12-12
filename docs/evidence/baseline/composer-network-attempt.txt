@@ -6,7 +6,7 @@ install --prefer-dist --no-progress --no-ansi
 Installing dependencies from lock file (including require-dev)
 Verifying lock file contents can be installed on current platform.
 Package operations: 131 installs, 0 updates, 0 removals
-Cannot create cache directory C:\Users\akkad\Documents\Codex\2026-12-12\senior-laravel-assignment-4-ai-powered\work\las-composer-cache/files/, or directory is not writable. Proceeding without cache. See also cache-read-only config if your filesystem is read-only.
+Cannot create cache directory <workspace>\work\las-composer-cache/files/, or directory is not writable. Proceeding without cache. See also cache-read-only config if your filesystem is read-only.
   - Downloading pestphp/pest-plugin (v4.0.0)
   - Downloading symfony/process (v8.1.0)
   - Downloading symfony/polyfill-mbstring (v1.38.2)

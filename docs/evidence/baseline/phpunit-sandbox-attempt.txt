@@ -4,5 +4,5 @@ php
  
 artisan test --no-ansi
 PHPUnit 12.5.29 by Sebastian Bergmann and contributors.
-Cannot open bootstrap script "C:\Users\akkad\Documents\Codex\2026-12-12\senior-laravel-assignment-4-ai-powered\work\lashop-checkout\vendor/autoload.php"
+Cannot open bootstrap script "<workspace>\work\lashop-checkout\vendor/autoload.php"
 [exit=2]

@@ -1,0 +1,463 @@
+2026-12-12T12:17:32.2835076+02:00
+php .agents/audit/collect.php security
+collector=1.0.0 mode=security UTC=2026-12-12T10:17:32+00:00 PHP=8.4.28
+$ ["rg","--version"]
+ripgrep 15.2.0
+
+features:+pcre2
+simd(compile):+SSE2,-SSSE3,-AVX2
+simd(runtime):+SSE2,+SSSE3,+AVX2
+
+PCRE2 10.48 is available (JIT is available)
+[exit=0]
+
+$ ["git","rev-parse","HEAD"]
+09ba5c5341c8fdef9ad921bb0691fe38f4db018b
+[exit=0]
+
+$ ["git","status","--porcelain","--","app","routes","resources","database","tests"]
+?? tests/Feature/AssignmentAuditTest.php
+[exit=0]
+
+[S01] Raw SQL and dynamic identifiers (triage signal)
+$ ["rg","--no-config","--color","never","--sort","path","--path-separator","/","--line-number","--with-filename","--glob","*.php","--glob","*.xml","--","DB::(raw|statement|unprepared|select)\\(|(whereRaw|orderByRaw|selectRaw|orderBy)\\(","app"]
+app/Http/Controllers/Admin/BrandController.php:18:        $query = Brand::withCount('products')->orderBy('title');
+app/Http/Controllers/Admin/CategoryController.php:19:            ->selectRaw('cat_id, count(*) as products_count')
+app/Http/Controllers/Admin/OrderController.php:21:                $q->whereRaw("name LIKE ? ESCAPE '\\'", [$like])
+app/Http/Controllers/Admin/OrderController.php:45:        $products = Product::query()->active()->orderBy('title')->get();
+app/Http/Controllers/Admin/OrderController.php:99:        $products = Product::query()->active()->orderBy('title')->get();
+app/Http/Controllers/Admin/PageController.php:12:        $query = Page::orderBy('title');
+app/Http/Controllers/Admin/ProductController.php:35:        $brands = Brand::orderBy('title')->pluck('title', 'id');
+app/Http/Controllers/Admin/ProductController.php:43:        $brands = Brand::orderBy('title')->pluck('title', 'id');
+app/Http/Controllers/Admin/ProductController.php:65:        $brands = Brand::orderBy('title')->pluck('title', 'id');
+app/Http/Controllers/Frontend/BrandController.php:14:        $brands = Brand::orderBy('title')->withCount('products')->get();
+app/Http/Controllers/Frontend/BrandController.php:25:            ->select('cat_id', \DB::raw('count(*) as products_count'))
+app/Http/Controllers/Frontend/SearchController.php:43:                ->whereRaw("title LIKE ? ESCAPE '\\'", [$like])
+app/Http/Controllers/Frontend/SearchController.php:45:            ->orderBy('title')
+app/Http/Controllers/Frontend/Shop/CategoryController.php:37:        $query->orderBy(self::SORTABLE[$sort] ?? 'id', $dir);
+app/Http/Controllers/Frontend/Shop/CategoryController.php:41:            ->select('brand_id', DB::raw('count(*) as products_count'))
+app/Http/Controllers/Frontend/Shop/CategoryController.php:46:            ->orderBy('title')
+app/Http/Controllers/Frontend/Shop/CategoryController.php:51:            ->select('cat_id', DB::raw('count(*) as products_count'))
+app/Models/Page.php:52:            fn () => static::query()->orderBy('title')->get());
+app/Models/Shop/Category.php:61:            fn () => static::query()->orderBy('title')->get());
+[exit=0]
+
+[S02] Unescaped rendering (triage signal)
+$ ["rg","--no-config","--color","never","--sort","path","--path-separator","/","--line-number","--with-filename","--glob","*.php","--glob","*.xml","--","\\{!!|innerHTML","resources/views"]
+resources/views/frontend/brands/show.blade.php:20:            {!! $brand->fulldesc_html !!}
+resources/views/frontend/home.blade.php:17:            {!! setting('text_on_home') !!} {{-- HTML from settings, edited by admin only --}}
+resources/views/frontend/news/show.blade.php:28:            {!! $news->fulldescHtml !!}
+resources/views/frontend/page.blade.php:18:            {!! $page->fulldesc_html !!}
+resources/views/frontend/partials/product-card.blade.php:19:            <p class="text-sm text-gray-500 line-clamp-2">{!! strip_tags($product->fulldesc) !!}</p>
+resources/views/frontend/shop/product.blade.php:59:                    {!! $product->fulldesc_html !!}
+[exit=0]
+
+[S03] CSRF form markers and middleware configuration (triage signal)
+$ ["rg","--no-config","--color","never","--sort","path","--path-separator","/","--line-number","--with-filename","--glob","*.php","--glob","*.xml","--","<form|@csrf|ValidateCsrfToken|preventRequestForgery|csrf","resources/views","bootstrap","routes"]
+resources/views/admin/brands/create.blade.php:10:        <form action="{{ route('admin.brands.store') }}" method="POST" enctype="multipart/form-data">
+resources/views/admin/brands/create.blade.php:11:            @csrf
+resources/views/admin/brands/edit.blade.php:10:        <form action="{{ route('admin.brands.update', $brand) }}" method="POST" enctype="multipart/form-data">
+resources/views/admin/brands/edit.blade.php:11:            @csrf
+resources/views/admin/brands/edit.blade.php:93:        <form action="{{ route('admin.brands.destroy', $brand) }}" method="POST"
+resources/views/admin/brands/edit.blade.php:95:            @csrf
+resources/views/admin/brands/index.blade.php:30:    <form method="GET" class="mb-4 flex gap-2">
+resources/views/admin/brands/index.blade.php:78:                                <form action="{{ route('admin.brands.destroy', $brand) }}" method="POST"
+resources/views/admin/brands/index.blade.php:80:                                    @csrf
+resources/views/admin/categories/_tree-row.blade.php:37:            <form action="{{ route('admin.categories.destroy', $category) }}" method="POST"
+resources/views/admin/categories/_tree-row.blade.php:39:                @csrf
+resources/views/admin/categories/create.blade.php:10:        <form action="{{ route('admin.categories.store') }}" method="POST" enctype="multipart/form-data">
+resources/views/admin/categories/create.blade.php:11:            @csrf
+resources/views/admin/categories/edit.blade.php:10:        <form action="{{ route('admin.categories.update', $category) }}" method="POST" enctype="multipart/form-data">
+resources/views/admin/categories/edit.blade.php:11:            @csrf
+resources/views/admin/categories/index.blade.php:30:    <form method="GET" class="mb-4 flex gap-2">
+resources/views/admin/dashboard.blade.php:153:                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+resources/views/admin/layouts/app.blade.php:6:    <meta name="csrf-token" content="{{ csrf_token() }}">
+resources/views/admin/layouts/app.blade.php:111:            <form action="{{ route('logout') }}" method="POST" class="px-3">
+resources/views/admin/layouts/app.blade.php:112:                @csrf
+resources/views/admin/news/create.blade.php:10:        <form action="{{ route('admin.news.store') }}" method="POST">
+resources/views/admin/news/create.blade.php:11:            @csrf
+resources/views/admin/news/edit.blade.php:10:        <form action="{{ route('admin.news.update', $news) }}" method="POST">
+resources/views/admin/news/edit.blade.php:11:            @csrf
+resources/views/admin/news/index.blade.php:24:    <form method="GET" class="mb-4 flex gap-2">
+resources/views/admin/news/index.blade.php:74:                            <form action="{{ route('admin.news.destroy', $item) }}" method="POST"
+resources/views/admin/news/index.blade.php:76:                                @csrf
+resources/views/admin/orders/create.blade.php:15:    <form action="{{ route('admin.orders.store') }}" method="POST">
+resources/views/admin/orders/create.blade.php:16:        @csrf
+resources/views/admin/orders/edit.blade.php:21:    <form action="{{ route('admin.orders.update', $order) }}" method="POST">
+resources/views/admin/orders/edit.blade.php:22:        @csrf
+resources/views/admin/orders/index.blade.php:22:    <form method="GET" class="mb-4 flex gap-2">
+resources/views/admin/orders/index.blade.php:60:                            <form action="{{ route('admin.orders.updateStatus', $order) }}" method="POST" class="inline-flex">
+resources/views/admin/orders/index.blade.php:61:                                @csrf
+resources/views/admin/orders/index.blade.php:85:                            <form action="{{ route('admin.orders.destroy', $order) }}" method="POST"
+resources/views/admin/orders/index.blade.php:87:                                @csrf
+resources/views/admin/orders/show.blade.php:21:            <form action="{{ route('admin.orders.destroy', $order) }}" method="POST"
+resources/views/admin/orders/show.blade.php:23:                @csrf
+resources/views/admin/orders/show.blade.php:69:                    <form action="{{ route('admin.orders.updateStatus', $order) }}" method="POST" class="inline-flex">
+resources/views/admin/orders/show.blade.php:70:                        @csrf
+resources/views/admin/pages/create.blade.php:10:        <form action="{{ route('admin.pages.store') }}" method="POST">
+resources/views/admin/pages/create.blade.php:11:            @csrf
+resources/views/admin/pages/edit.blade.php:10:        <form action="{{ route('admin.pages.update', $page) }}" method="POST">
+resources/views/admin/pages/edit.blade.php:11:            @csrf
+resources/views/admin/pages/index.blade.php:24:    <form method="GET" class="mb-4 flex gap-2">
+resources/views/admin/pages/index.blade.php:75:                            <form action="{{ route('admin.pages.destroy', $page) }}" method="POST"
+resources/views/admin/pages/index.blade.php:77:                                @csrf
+resources/views/admin/products/create.blade.php:10:        <form action="{{ route('admin.products.store') }}" method="POST" enctype="multipart/form-data">
+resources/views/admin/products/create.blade.php:11:            @csrf
+resources/views/admin/products/edit.blade.php:10:        <form action="{{ route('admin.products.update', $product) }}" method="POST" enctype="multipart/form-data">
+resources/views/admin/products/edit.blade.php:11:            @csrf
+resources/views/admin/products/index.blade.php:30:    <form method="GET" class="mb-4 flex flex-wrap gap-2 items-center">
+resources/views/admin/products/index.blade.php:104:                            <form action="{{ route('admin.products.destroy', $product) }}" method="POST"
+resources/views/admin/products/index.blade.php:106:                                @csrf
+resources/views/admin/settings/edit.blade.php:10:        <form action="{{ route('admin.settings.update', $setting) }}" method="POST">
+resources/views/admin/settings/edit.blade.php:11:            @csrf
+resources/views/admin/settings/index.blade.php:27:                <form action="{{ route('admin.settings.bulkUpdate') }}" method="POST">
+resources/views/admin/settings/index.blade.php:28:                    @csrf
+resources/views/admin/settings/profile.blade.php:21:    <form action="{{ route('admin.settings.updateProfile') }}" method="POST">
+resources/views/admin/settings/profile.blade.php:22:        @csrf
+resources/views/admin/users/index.blade.php:11:            <form method="GET" action="{{ route('admin.users.index') }}" class="flex gap-2">
+resources/views/auth/login.blade.php:23:        <form method="POST" action="{{ route('login') }}">
+resources/views/auth/login.blade.php:24:            @csrf
+resources/views/auth/password.blade.php:26:        <form method="POST" action="{{ route('password.email') }}">
+resources/views/auth/password.blade.php:27:            @csrf
+resources/views/auth/register.blade.php:25:        <form method="POST" action="{{ route('register') }}">
+resources/views/auth/register.blade.php:26:            @csrf
+resources/views/auth/reset.blade.php:22:        <form method="POST" action="{{ route('password.update') }}">
+resources/views/auth/reset.blade.php:23:            @csrf
+resources/views/frontend/layouts/app.blade.php:11:    <meta name="csrf-token" content="{{ csrf_token() }}">
+resources/views/frontend/layouts/app.blade.php:38:        <form action="{{ route('search') }}" method="POST" class="hidden sm:flex items-center gap-1">
+resources/views/frontend/layouts/app.blade.php:39:            @csrf
+resources/views/frontend/layouts/app.blade.php:72:                    <form method="POST" action="{{ route('logout') }}">
+resources/views/frontend/layouts/app.blade.php:73:                        @csrf
+resources/views/frontend/partials/product-card.blade.php:23:            <form action="{{ route('cart.store') }}" method="POST">
+resources/views/frontend/partials/product-card.blade.php:24:                @csrf
+resources/views/frontend/shop/cart.blade.php:21:                <form action="{{ route('orders.store') }}" method="POST"
+resources/views/frontend/shop/cart.blade.php:23:                    @csrf
+resources/views/frontend/shop/cart.blade.php:116:                            <form action="{{ route('cart.destroy', $item['product']->id) }}" method="POST" class="shrink-0">
+resources/views/frontend/shop/cart.blade.php:117:                                @csrf
+resources/views/frontend/shop/category.blade.php:32:                    <form method="GET" action="{{ $category->url() }}" class="bg-white rounded-lg border border-gray-200 p-3 text-sm">
+resources/views/frontend/shop/product.blade.php:45:            <form action="{{ route('cart.store') }}" method="POST" class="flex items-center gap-3 mb-8">
+resources/views/frontend/shop/product.blade.php:46:                @csrf
+[exit=0]
+
+[S04] Authorization declarations (triage signal)
+$ ["rg","--no-config","--color","never","--sort","path","--path-separator","/","--line-number","--with-filename","--glob","*.php","--glob","*.xml","--","middleware\\(|authorize\\(|Gate::|can:|isAdmin|hasRole|abort(_unless)?\\(403","app","routes","bootstrap"]
+app/Http/Middleware/IsAdmin.php:18:            abort(403);
+app/Http/Requests/AddToCartRequest.php:11:    public function authorize(): bool
+app/Http/Requests/Admin/SaveBrandRequest.php:10:    public function authorize(): bool
+app/Http/Requests/Admin/SaveCategoryRequest.php:11:    public function authorize(): bool
+app/Http/Requests/Admin/SaveNewsRequest.php:10:    public function authorize(): bool
+app/Http/Requests/Admin/SavePageRequest.php:10:    public function authorize(): bool
+app/Http/Requests/Admin/SaveProductRequest.php:10:    public function authorize(): bool
+app/Http/Requests/Admin/UpdateProfileRequest.php:9:    public function authorize(): bool
+app/Http/Requests/Admin/UpdateSettingRequest.php:9:    public function authorize(): bool
+app/Http/Requests/StoreOrderRequest.php:9:    public function authorize(): bool
+app/Providers/AppServiceProvider.php:26:        Gate::define('admin', fn (User $user) => $user->is_admin);
+routes/web.php:38:    ->middleware('throttle:30,1')->name('search');
+routes/web.php:42:    ->middleware('throttle:5,1')->name('orders.store');
+routes/web.php:49:Route::middleware('guest')->group(function () {
+routes/web.php:52:        ->middleware('throttle:5,1');
+routes/web.php:56:        ->middleware('throttle:5,1');
+routes/web.php:67:Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(function () {
+[exit=0]
+
+[S05] Mass-assignment boundaries (triage signal)
+$ ["rg","--no-config","--color","never","--sort","path","--path-separator","/","--line-number","--with-filename","--glob","*.php","--glob","*.xml","--","\\$fillable|\\$guarded|->(all|validated|validate|only)\\(|forceFill\\(","app/Http","app/Models"]
+app/Http/Controllers/Admin/BrandController.php:36:        $data = $request->validated();
+app/Http/Controllers/Admin/BrandController.php:57:        $data = $request->validated();
+app/Http/Controllers/Admin/CategoryController.php:22:            ->all();
+app/Http/Controllers/Admin/CategoryController.php:38:        $data = $request->validated();
+app/Http/Controllers/Admin/CategoryController.php:63:        $data = $request->validated();
+app/Http/Controllers/Admin/NewsController.php:30:        News::create($request->validated());
+app/Http/Controllers/Admin/NewsController.php:43:        $news->update($request->validated());
+app/Http/Controllers/Admin/OrderController.php:31:        $orders = $query->paginate(20)->appends(request()->only('search', 'status'));
+app/Http/Controllers/Admin/OrderController.php:52:        $validated = $request->validate([
+app/Http/Controllers/Admin/OrderController.php:106:        $validated = $request->validate([
+app/Http/Controllers/Admin/OrderController.php:167:        $validated = $request->validate([
+app/Http/Controllers/Admin/PageController.php:30:        $data = $request->validated();
+app/Http/Controllers/Admin/PageController.php:55:        $data = $request->validated();
+app/Http/Controllers/Admin/ProductController.php:32:        $products = $query->paginate(20)->appends(request()->only('search', 'brand_id', 'category_id'));
+app/Http/Controllers/Admin/ProductController.php:50:        $data = $request->validated();
+app/Http/Controllers/Admin/ProductController.php:72:        $data = $request->validated();
+app/Http/Controllers/Admin/SettingController.php:106:        $data = $request->validate([
+app/Http/Controllers/Admin/SettingController.php:132:        $validated = $request->validate([
+app/Http/Controllers/Admin/SettingController.php:161:            $user->forceFill(['password' => $request->input('password')])->save();
+app/Http/Controllers/Admin/UserController.php:22:        $users = $query->paginate(20)->appends(request()->only('search'));
+app/Http/Controllers/Auth/ForgotPasswordController.php:20:        $request->validate([
+app/Http/Controllers/Auth/ForgotPasswordController.php:25:            $request->only('email')
+app/Http/Controllers/Auth/LoginController.php:20:        $credentials = $request->validate([
+app/Http/Controllers/Auth/RegisterController.php:22:        $validated = $request->validate([
+app/Http/Controllers/Auth/ResetPasswordController.php:26:        $request->validate([
+app/Http/Controllers/Auth/ResetPasswordController.php:33:            $request->only('email', 'password', 'password_confirmation', 'token'),
+app/Http/Controllers/Auth/ResetPasswordController.php:35:                $user->forceFill([
+app/Http/Controllers/Frontend/Shop/CartController.php:28:            (int) $request->validated('product_id'),
+app/Http/Controllers/Frontend/Shop/CartController.php:29:            (int) ($request->validated('qty') ?? 1),
+app/Http/Controllers/Frontend/Shop/OrderController.php:36:            $validated = $request->validated();
+app/Models/News.php:20:    protected $fillable = [
+app/Models/Page.php:20:    protected $fillable = [
+app/Models/Setting.php:17:    protected $fillable = ['slug', 'title', 'value'];
+app/Models/Setting.php:33:            fn () => static::query()->pluck('value', 'slug')->all());
+app/Models/Shop/Brand.php:19:    protected $fillable = [
+app/Models/Shop/Category.php:22:    protected $fillable = [
+app/Models/Shop/Order.php:19:    protected $fillable = [
+app/Models/Shop/OrderItem.php:19:    protected $fillable = [
+app/Models/Shop/Product.php:23:    protected $fillable = [
+[exit=0]
+
+$ ["C:<workspace>\\work\\php8428\\php.exe","artisan","route:list","--except-vendor","-vv","--no-ansi"]
+
+ GET|HEAD / .. home › Frontend\HomeController@index
+ ⇂ web
+ GET|HEAD admin .. admin.dashboard › Admin\DashboardController@index
+ ⇂ web
+ ⇂ auth
+ ⇂ admin
+ GET|HEAD admin/brands .. admin.brands.index › Admin\BrandController@index
+ ⇂ web
+ ⇂ auth
+ ⇂ admin
+ POST admin/brands .. admin.brands.store › Admin\BrandController@store
+ ⇂ web
+ ⇂ auth
+ ⇂ admin
+ GET|HEAD admin/brands/create .. admin.brands.create › Admin\BrandController@create
+ ⇂ web
+ ⇂ auth
+ ⇂ admin
+ PUT|PATCH admin/brands/{brand} .. admin.brands.update › Admin\BrandController@update
+ ⇂ web
+ ⇂ auth
+ ⇂ admin
+ DELETE admin/brands/{brand} .. admin.brands.destroy › Admin\BrandController@destroy
+ ⇂ web
+ ⇂ auth
+ ⇂ admin
+ GET|HEAD admin/brands/{brand}/edit .. admin.brands.edit › Admin\BrandController@edit
+ ⇂ web
+ ⇂ auth
+ ⇂ admin
+ GET|HEAD admin/categories .. admin.categories.index › Admin\CategoryController@index
+ ⇂ web
+ ⇂ auth
+ ⇂ admin
+ POST admin/categories .. admin.categories.store › Admin\CategoryController@store
+ ⇂ web
+ ⇂ auth
+ ⇂ admin
+ GET|HEAD admin/categories/create .. admin.categories.create › Admin\CategoryController@create
+ ⇂ web
+ ⇂ auth
+ ⇂ admin
+ PUT|PATCH admin/categories/{category} .. admin.categories.update › Admin\CategoryController@update
+ ⇂ web
+ ⇂ auth
+ ⇂ admin
+ DELETE admin/categories/{category} .. admin.categories.destroy › Admin\CategoryController@destroy
+ ⇂ web
+ ⇂ auth
+ ⇂ admin
+ GET|HEAD admin/categories/{category}/edit .. admin.categories.edit › Admin\CategoryController@edit
+ ⇂ web
+ ⇂ auth
+ ⇂ admin
+ POST admin/dashboard/notepad .. admin.dashboard.saveNotepad › Admin\DashboardController@saveNotepad
+ ⇂ web
+ ⇂ auth
+ ⇂ admin
+ GET|HEAD admin/news .. admin.news.index › Admin\NewsController@index
+ ⇂ web
+ ⇂ auth
+ ⇂ admin
+ POST admin/news .. admin.news.store › Admin\NewsController@store
+ ⇂ web
+ ⇂ auth
+ ⇂ admin
+ GET|HEAD admin/news/create .. admin.news.create › Admin\NewsController@create
+ ⇂ web
+ ⇂ auth
+ ⇂ admin
+ PUT|PATCH admin/news/{news} .. admin.news.update › Admin\NewsController@update
+ ⇂ web
+ ⇂ auth
+ ⇂ admin
+ DELETE admin/news/{news} .. admin.news.destroy › Admin\NewsController@destroy
+ ⇂ web
+ ⇂ auth
+ ⇂ admin
+ GET|HEAD admin/news/{news}/edit .. admin.news.edit › Admin\NewsController@edit
+ ⇂ web
+ ⇂ auth
+ ⇂ admin
+ GET|HEAD admin/orders .. admin.orders.index › Admin\OrderController@index
+ ⇂ web
+ ⇂ auth
+ ⇂ admin
+ POST admin/orders .. admin.orders.store › Admin\OrderController@store
+ ⇂ web
+ ⇂ auth
+ ⇂ admin
+ GET|HEAD admin/orders/create .. admin.orders.create › Admin\OrderController@create
+ ⇂ web
+ ⇂ auth
+ ⇂ admin
+ GET|HEAD admin/orders/{order} .. admin.orders.show › Admin\OrderController@show
+ ⇂ web
+ ⇂ auth
+ ⇂ admin
+ PUT|PATCH admin/orders/{order} .. admin.orders.update › Admin\OrderController@update
+ ⇂ web
+ ⇂ auth
+ ⇂ admin
+ DELETE admin/orders/{order} .. admin.orders.destroy › Admin\OrderController@destroy
+ ⇂ web
+ ⇂ auth
+ ⇂ admin
+ GET|HEAD admin/orders/{order}/edit .. admin.orders.edit › Admin\OrderController@edit
+ ⇂ web
+ ⇂ auth
+ ⇂ admin
+ PATCH admin/orders/{order}/status .. admin.orders.updateStatus › Admin\OrderController@updateStatus
+ ⇂ web
+ ⇂ auth
+ ⇂ admin
+ GET|HEAD admin/pages .. admin.pages.index › Admin\PageController@index
+ ⇂ web
+ ⇂ auth
+ ⇂ admin
+ POST admin/pages .. admin.pages.store › Admin\PageController@store
+ ⇂ web
+ ⇂ auth
+ ⇂ admin
+ GET|HEAD admin/pages/create .. admin.pages.create › Admin\PageController@create
+ ⇂ web
+ ⇂ auth
+ ⇂ admin
+ PUT|PATCH admin/pages/{page} .. admin.pages.update › Admin\PageController@update
+ ⇂ web
+ ⇂ auth
+ ⇂ admin
+ DELETE admin/pages/{page} .. admin.pages.destroy › Admin\PageController@destroy
+ ⇂ web
+ ⇂ auth
+ ⇂ admin
+ GET|HEAD admin/pages/{page}/edit .. admin.pages.edit › Admin\PageController@edit
+ ⇂ web
+ ⇂ auth
+ ⇂ admin
+ GET|HEAD admin/products .. admin.products.index › Admin\ProductController@index
+ ⇂ web
+ ⇂ auth
+ ⇂ admin
+ POST admin/products .. admin.products.store › Admin\ProductController@store
+ ⇂ web
+ ⇂ auth
+ ⇂ admin
+ GET|HEAD admin/products/create .. admin.products.create › Admin\ProductController@create
+ ⇂ web
+ ⇂ auth
+ ⇂ admin
+ PUT|PATCH admin/products/{product} .. admin.products.update › Admin\ProductController@update
+ ⇂ web
+ ⇂ auth
+ ⇂ admin
+ DELETE admin/products/{product} .. admin.products.destroy › Admin\ProductController@destroy
+ ⇂ web
+ ⇂ auth
+ ⇂ admin
+ GET|HEAD admin/products/{product}/edit .. admin.products.edit › Admin\ProductController@edit
+ ⇂ web
+ ⇂ auth
+ ⇂ admin
+ GET|HEAD admin/settings .. admin.settings.index › Admin\SettingController@index
+ ⇂ web
+ ⇂ auth
+ ⇂ admin
+ PATCH admin/settings/bulk .. admin.settings.bulkUpdate › Admin\SettingController@bulkUpdate
+ ⇂ web
+ ⇂ auth
+ ⇂ admin
+ GET|HEAD admin/settings/profile .. admin.settings.profile › Admin\SettingController@profile
+ ⇂ web
+ ⇂ auth
+ ⇂ admin
+ PATCH admin/settings/profile .. admin.settings.updateProfile › Admin\SettingController@updateProfile
+ ⇂ web
+ ⇂ auth
+ ⇂ admin
+ PUT|PATCH admin/settings/{setting} .. admin.settings.update › Admin\SettingController@update
+ ⇂ web
+ ⇂ auth
+ ⇂ admin
+ GET|HEAD admin/settings/{setting}/edit .. admin.settings.edit › Admin\SettingController@edit
+ ⇂ web
+ ⇂ auth
+ ⇂ admin
+ GET|HEAD admin/users .. admin.users.index › Admin\UserController@index
+ ⇂ web
+ ⇂ auth
+ ⇂ admin
+ GET|HEAD brands .. brands.index › Frontend\BrandController@index
+ ⇂ web
+ GET|HEAD brands/{slug} .. brands.show › Frontend\BrandController@show
+ ⇂ web
+ GET|HEAD cart .. cart.index › Frontend\Shop\CartController@index
+ ⇂ web
+ POST cart .. cart.store › Frontend\Shop\CartController@store
+ ⇂ web
+ DELETE cart/{id} .. cart.destroy › Frontend\Shop\CartController@destroy
+ ⇂ web
+ GET|HEAD login .. login › Auth\LoginController@showLoginForm
+ ⇂ web
+ ⇂ guest
+ POST login .. Auth\LoginController@login
+ ⇂ web
+ ⇂ guest
+ ⇂ throttle:5,1
+ POST logout .. logout › Auth\LoginController@logout
+ ⇂ web
+ GET|HEAD news .. news.index › Frontend\NewsController@index
+ ⇂ web
+ GET|HEAD news/{slug} .. news.show › Frontend\NewsController@show
+ ⇂ web
+ GET|HEAD order/success .. orders.success › Frontend\Shop\OrderController@success
+ ⇂ web
+ POST orders .. orders.store › Frontend\Shop\OrderController@store
+ ⇂ web
+ ⇂ throttle:5,1
+ POST password/email .. password.email › Auth\ForgotPasswordController@sendResetLinkEmail
+ ⇂ web
+ ⇂ guest
+ GET|HEAD password/reset .. password.request › Auth\ForgotPasswordController@showLinkRequestForm
+ ⇂ web
+ ⇂ guest
+ POST password/reset .. password.update › Auth\ResetPasswordController@reset
+ ⇂ web
+ ⇂ guest
+ GET|HEAD password/reset/{token} .. password.reset › Auth\ResetPasswordController@showResetForm
+ ⇂ web
+ ⇂ guest
+ GET|HEAD register .. register › Auth\RegisterController@showRegistrationForm
+ ⇂ web
+ ⇂ guest
+ POST register .. Auth\RegisterController@register
+ ⇂ web
+ ⇂ guest
+ ⇂ throttle:5,1
+ POST search .. search › Frontend\SearchController@store
+ ⇂ web
+ ⇂ throttle:30,1
+ GET|HEAD search/{story} .. search.index › Frontend\SearchController@index
+ ⇂ web
+ GET|HEAD sitemap.xml .. sitemap › Frontend\SitemapController@index
+ ⇂ web
+ GET|HEAD {id}-{slug} .. products.show › Frontend\Shop\ProductController@show
+ ⇂ web
+ GET|HEAD {path} .. categories.show › Frontend\Shop\CategoryController@show
+ ⇂ web
+ GET|HEAD {slug}.html .. pages.index › Frontend\PageController@index
+ ⇂ web
+
+ Showing [72] routes
+
+[exit=0]
+
+[exit=0]

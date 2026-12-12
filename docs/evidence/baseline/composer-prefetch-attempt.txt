@@ -9,6 +9,6 @@ Package operations: 131 installs, 0 updates, 0 removals
   - Downloading fakerphp/faker (v1.24.1)
   - Downloading laravel/framework (v13.15.0)
   - Downloading laravel/pint (v1.29.1)
-    Failed to download fakerphp/faker from dist: The "https://codeload.github.com/FakerPHP/Faker/legacy.zip/e0ee18eb1e6dc3cda3ce9fd97e5a0689a88a64b5" file could not be written to C:\Users\akkad\Documents\Codex\2026-12-12\senior-laravel-assignment-4-ai-powered\work\lashop-checkout/vendor/composer/tmp-3833d1a0fdedf7779121e2867ca84d72.zip: Failed to open stream: Permission denied
+    Failed to download fakerphp/faker from dist: The "https://codeload.github.com/FakerPHP/Faker/legacy.zip/e0ee18eb1e6dc3cda3ce9fd97e5a0689a88a64b5" file could not be written to <workspace>\work\lashop-checkout/vendor/composer/tmp-3833d1a0fdedf7779121e2867ca84d72.zip: Failed to open stream: Permission denied
     Now trying to download from source
   - Syncing fakerphp/faker (v1.24.1) into cache

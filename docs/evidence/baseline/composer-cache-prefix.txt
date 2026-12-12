@@ -12,8 +12,8 @@ Generating optimized autoload files
 
 In PackageManifest.php line 179:
                                                                                                                        
-  The C:\Users\akkad\Documents\Codex\2026-12-12\senior-laravel-assignment-4-ai-powered\work\lashop-checkout\C:\Users\  
-  akkad\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{6ef968f2-4a80-499d-a5be-2a08e889565b}\Temp\la  
+  The <workspace>\work\lashop-checkout\C:\Users\  
+  akkad\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\<sandbox>\Temp\la  
   shop-assignment-120221924 directory must be present and writable.                                                    
                                                                                                                        
 

@@ -202,7 +202,7 @@ app/Models/Shop/OrderItem.php:19:    protected $fillable = [
 app/Models/Shop/Product.php:23:    protected $fillable = [
 [exit=0]
 
-$ ["C:\\Users\\akkad\\Documents\\Codex\\2026-12-12\\senior-laravel-assignment-4-ai-powered\\work\\php8428\\php.exe","artisan","route:list","--except-vendor","-vv","--no-ansi"]
+$ ["C:<workspace>\\work\\php8428\\php.exe","artisan","route:list","--except-vendor","-vv","--no-ansi"]
 
  GET|HEAD / .. home › Frontend\HomeController@index
  ⇂ web

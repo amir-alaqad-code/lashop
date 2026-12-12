@@ -1,0 +1,4 @@
+2026-12-12T12:19:16.0393571+02:00
+php vendor/bin/pint --test (modified PHP files)
+{"tool":"pint","result":"passed"}
+[exit=0]
