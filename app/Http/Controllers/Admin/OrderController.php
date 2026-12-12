@@ -18,9 +18,9 @@ class OrderController extends AdminController
         if ($search = request('search')) {
             $like = '%'.addcslashes($search, '%_\\').'%';
             $query->where(function ($q) use ($like) {
-                $q->where('name', 'like', $like)
-                    ->orWhere('email', 'like', $like)
-                    ->orWhere('phone', 'like', $like);
+                $q->whereRaw("name LIKE ? ESCAPE '\\'", [$like])
+                    ->orWhereRaw("email LIKE ? ESCAPE '\\'", [$like])
+                    ->orWhereRaw("phone LIKE ? ESCAPE '\\'", [$like]);
             });
         }
 
