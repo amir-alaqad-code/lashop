@@ -18,9 +18,10 @@ class CategoryController extends Controller
     public function show(Request $request, string $path): View
     {
         $category = Category::findByPath($path) ?? abort(404);
+        $descendantIds = $category->descendantIds();
 
         $query = Product::query()->active()
-            ->whereIn('cat_id', $category->descendantIds());
+            ->whereIn('cat_id', $descendantIds);
 
         $selectedBrands = collect($request->query('brand', []))
             ->map(fn ($v) => (int) $v)
@@ -35,34 +36,13 @@ class CategoryController extends Controller
 
         $query->orderBy(self::SORTABLE[$sort] ?? 'id', $dir);
 
-        $allBrandCounts = Product::active()
-            ->whereIn('cat_id', $category->descendantIds())
+        $brandCounts = Product::active()
+            ->whereIn('cat_id', $descendantIds)
             ->select('brand_id', DB::raw('count(*) as products_count'))
             ->groupBy('brand_id')
             ->pluck('products_count', 'brand_id');
 
-        $brandCounts = $allBrandCounts;
-
-        if ($selectedBrands->isNotEmpty()) {
-            $coveredIds = Product::active()
-                ->whereIn('cat_id', $category->descendantIds())
-                ->whereIn('brand_id', $selectedBrands)
-                ->pluck('id');
-
-            $uncoveredCounts = Product::active()
-                ->whereIn('cat_id', $category->descendantIds())
-                ->whereNotIn('id', $coveredIds)
-                ->select('brand_id', DB::raw('count(*) as products_count'))
-                ->groupBy('brand_id')
-                ->pluck('products_count', 'brand_id');
-
-            $brandCounts = $allBrandCounts->map(fn ($count, $id) => $selectedBrands->contains($id)
-                    ? $count
-                    : ($uncoveredCounts[$id] ?? 0)
-            );
-        }
-
-        $brands = Brand::whereIn('id', $allBrandCounts->keys())
+        $brands = Brand::whereIn('id', $brandCounts->keys())
             ->orderBy('title')
             ->get()
             ->each(fn (Brand $b) => $b->products_count = $brandCounts[$b->id] ?? 0);
